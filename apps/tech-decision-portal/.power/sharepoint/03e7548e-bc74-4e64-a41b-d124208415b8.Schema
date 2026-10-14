@@ -1,0 +1,1539 @@
+{
+  "name": "03e7548e-bc74-4e64-a41b-d124208415b8",
+  "title": "decisionframeworkquestions",
+  "x-ms-permission": "read-write",
+  "x-ms-capabilities": {
+    "sortRestrictions": {
+      "sortable": true,
+      "unsortableProperties": [
+        "field_1",
+        "field_2",
+        "field_3",
+        "field_4",
+        "field_5",
+        "field_6",
+        "field_7",
+        "field_8",
+        "field_9",
+        "field_10",
+        "field_11",
+        "field_12",
+        "field_13",
+        "field_14",
+        "field_15",
+        "field_16",
+        "field_17",
+        "field_18",
+        "field_19",
+        "field_20",
+        "field_21",
+        "field_22",
+        "field_23",
+        "field_24",
+        "field_25",
+        "field_26",
+        "field_27",
+        "field_28",
+        "field_29",
+        "field_30",
+        "field_31",
+        "field_32",
+        "field_33",
+        "field_34",
+        "field_35",
+        "field_36",
+        "field_37",
+        "field_38",
+        "field_39",
+        "field_40",
+        "field_41",
+        "field_42",
+        "field_43",
+        "field_44",
+        "field_45",
+        "field_46",
+        "field_47",
+        "field_48",
+        "field_49",
+        "field_50",
+        "field_51",
+        "field_52",
+        "field_53",
+        "field_54",
+        "field_55",
+        "field_56",
+        "field_57",
+        "field_58",
+        "field_59",
+        "field_60",
+        "field_61",
+        "field_62",
+        "field_63",
+        "field_64",
+        "field_65",
+        "field_66",
+        "field_67",
+        "field_68",
+        "field_69",
+        "field_70",
+        "field_71",
+        "field_72",
+        "field_73",
+        "field_74",
+        "field_75",
+        "field_76",
+        "field_77",
+        "field_78",
+        "{Identifier}",
+        "{IsFolder}",
+        "{Thumbnail}",
+        "{Link}",
+        "{Name}",
+        "{FilenameWithExtension}",
+        "{Path}",
+        "{FullPath}",
+        "{ModerationStatus}",
+        "{ModerationComment}",
+        "{ContentType}",
+        "{HasAttachments}",
+        "{Attachments}",
+        "{VersionNumber}",
+        "{TriggerWindowStartToken}",
+        "{TriggerWindowEndToken}"
+      ]
+    },
+    "filterRestrictions": {
+      "filterable": true,
+      "nonFilterableProperties": [
+        "field_1",
+        "field_2",
+        "field_3",
+        "field_4",
+        "field_5",
+        "field_6",
+        "field_7",
+        "field_8",
+        "field_9",
+        "field_10",
+        "field_11",
+        "field_12",
+        "field_13",
+        "field_14",
+        "field_15",
+        "field_16",
+        "field_17",
+        "field_18",
+        "field_19",
+        "field_20",
+        "field_21",
+        "field_22",
+        "field_23",
+        "field_24",
+        "field_25",
+        "field_26",
+        "field_27",
+        "field_28",
+        "field_29",
+        "field_30",
+        "field_31",
+        "field_32",
+        "field_33",
+        "field_34",
+        "field_35",
+        "field_36",
+        "field_37",
+        "field_38",
+        "field_39",
+        "field_40",
+        "field_41",
+        "field_42",
+        "field_43",
+        "field_44",
+        "field_45",
+        "field_46",
+        "field_47",
+        "field_48",
+        "field_49",
+        "field_50",
+        "field_51",
+        "field_52",
+        "field_53",
+        "field_54",
+        "field_55",
+        "field_56",
+        "field_57",
+        "field_58",
+        "field_59",
+        "field_60",
+        "field_61",
+        "field_62",
+        "field_63",
+        "field_64",
+        "field_65",
+        "field_66",
+        "field_67",
+        "field_68",
+        "field_69",
+        "field_70",
+        "field_71",
+        "field_72",
+        "field_73",
+        "field_74",
+        "field_75",
+        "field_76",
+        "field_77",
+        "field_78",
+        "{Identifier}",
+        "{IsFolder}",
+        "{Thumbnail}",
+        "{Link}",
+        "{Name}",
+        "{FilenameWithExtension}",
+        "{Path}",
+        "{FullPath}",
+        "{ModerationStatus}",
+        "{ModerationComment}",
+        "{ContentType}",
+        "{HasAttachments}",
+        "{Attachments}",
+        "{VersionNumber}",
+        "{TriggerWindowStartToken}",
+        "{TriggerWindowEndToken}"
+      ]
+    },
+    "isOnlyServerPagable": true,
+    "filterFunctionSupport": [
+      "and",
+      "or",
+      "eq",
+      "startswith",
+      "gt",
+      "ge",
+      "lt",
+      "le",
+      "ne"
+    ],
+    "serverPagingOptions": [
+      "top",
+      "skiptoken"
+    ],
+    "odataVersion": 3
+  },
+  "schema": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "ID": {
+          "title": "ID",
+          "description": "List item id. Use this value for specifying the item to act on in other list related actions.",
+          "type": "integer",
+          "format": "int64",
+          "x-ms-keyType": "primary",
+          "x-ms-keyOrder": 1,
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "asc,desc",
+          "x-ms-capabilities": {
+            "filterFunctions": [
+              "eq"
+            ]
+          }
+        },
+        "Title": {
+          "title": "Title",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "asc,desc",
+          "x-ms-capabilities": {
+            "filterFunctions": [
+              "eq",
+              "startswith"
+            ]
+          },
+          "maxLength": 255
+        },
+        "field_1": {
+          "title": "1.2 Office of Requester",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_2": {
+          "title": "1.3 What is the transportation problem you are trying to solve?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_3": {
+          "title": "1.4 Is there data or documented evidence that confirms this problem exists?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_4": {
+          "title": "1.4.a If yes, what does the evidence show about the frequency, severity, or breadth of the problem?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_5": {
+          "title": "1.5 Who is affected by this problem and how?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_6": {
+          "title": "1.6 What is the impetus for solving this problem now (i.e. a regulation requiring compliance, a synergy with another investment)?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_7": {
+          "title": "1.7 Describe the proposed technology solution to the stated problem.",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_8": {
+          "title": "1.8 Is this technology solution part of an active GDOT program?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_9": {
+          "title": "1.8.a Which GDOT program?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_10": {
+          "title": "1.8.b Do you anticipate needing more than a 20% increase from current funding?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_11": {
+          "title": "1.8.c Do you already have a funding source identified?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_12": {
+          "title": "1.9 Which of your office’s performance metrics (as currently tracked with OPMR) does this solution align with?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_13": {
+          "title": "1.10 Is the solution classified as transportation technology or business technology?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_14": {
+          "title": "2.1 Is this technology solution envisioned as a pilot or a full deployment?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_15": {
+          "title": "2.1.a If this is a full deployment, describe any relevant past pilots or deployments completed by GDOT or peer agencies and applicable lessons learned.",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_16": {
+          "title": "2.1.b If this is a pilot, what would be the scale of a full deployment?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_17": {
+          "title": "2.2 Which technology components does the technology solution include?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_18": {
+          "title": "2.2.a For each technology component selected, please describe the component.",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_19": {
+          "title": "2.3 What types of benefits would this technology provide?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_20": {
+          "title": "2.4 Who are the primary beneficiaries of this technology?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_21": {
+          "title": "2.5 What is the estimated upfront capital cost range for this technology?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_22": {
+          "title": "2.6 What is the estimated annual operations and maintenance cost range for this technology?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_23": {
+          "title": "3.1 For each component identified in step 2 (Hardware; Software or SaaS; Facilities; Cloud Services; Telecom; Other: please describe), answer the following:",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_24": {
+          "title": "3.1.a Does this component need to be purchased? (Yes/No)",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_25": {
+          "title": "3.1.b Is there a vendor identified? (Yes/No) [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_26": {
+          "title": "3.1.c Can it be procured through the statewide contract? (Yes/No) [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_27": {
+          "title": "3.1.d Who will own the component? (Open-ended) [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_28": {
+          "title": "3.1.e Who will operate/maintain the component? (Open-ended) [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_29": {
+          "title": "3.1.f Describe any internal stakeholders who will use or interact with the component. (Open-ended)",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_30": {
+          "title": "3.1.g Describe any additional external stakeholders/partners that should be considered for the deployment. (Open-ended)",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_31": {
+          "title": "3.2 What is the estimated timeline for implementation (potential start date and overall duration anticipated from approval through to deployment)?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_32": {
+          "title": "3.3 Would internal or external processes need to change from current practices to use this technology successfully? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_33": {
+          "title": "3.3.a If yes, how significant would the change be? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_34": {
+          "title": "3.4 Does this technology solution adhere to FHWA/USDOT standards and guidance? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_35": {
+          "title": "3.5 If federal funding is required, are all components compliant with the Build America, Buy America requirements? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_36": {
+          "title": "3.6 Have you consulted with legal to identify potential legal risks? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_37": {
+          "title": "3.6.a If yes, what risks have been identified?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_38": {
+          "title": "3.7 Describe how this technology solution aligns with GDOT IT’s Strategic Plan. [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_39": {
+          "title": "3.8 Does the solution utilize open standards and support interoperability with existing or planned GDOT systems, data platforms, and communication networks? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_40": {
+          "title": "3.8.a If yes, explain how.",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_41": {
+          "title": "3.9 Does this solution rely on a proprietary vendor, platform, or data structure? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_42": {
+          "title": "3.9.a If yes, explain how you decided on this selection and why other options are not viable.",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_43": {
+          "title": "3.10 Does this technology generate or rely on data? Answer Type: Yes/No",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_44": {
+          "title": "3.10.a Is the volume of data manageable within GDOT’s existing data storage? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_45": {
+          "title": "3.10.b Has data ownership been established? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_46": {
+          "title": "3.10.c Are the necessary data governance structures in place? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_47": {
+          "title": "3.10.c.i If no, is there a plan to establish these governance standards? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_48": {
+          "title": "3.11 Are there already cybersecurity measures that would protect the systems, data and infrastructure investments? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_49": {
+          "title": "3.11.a If no, is there a plan to expand cybersecurity for this deployment? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_50": {
+          "title": "3.12 Which of GDOT’s goals does this solution align with? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_51": {
+          "title": "3.13 Which of GDOT’s priorities from the Statewide Strategic Transportation Plan (SSTP/SWTP) does the solution align with? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_52": {
+          "title": "3.14 Which of the following focus areas from the Statewide Strategic Transportation Plan (SSTP/SWTP) does this solution best align with? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_53": {
+          "title": "3.15 Beyond the measures currently being assessed for your office (as answered in question XX), are there any additional performance measures that will be tracked for this deployment (i.e. other office’s performance metrics or new performance metrics)?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_54": {
+          "title": "3.16 Can a baseline be established to measure performance before and after implementation? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_55": {
+          "title": "3.17 If this is a pilot, would the performance metrics change if/when the technology solution is scaled to full deployment?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_56": {
+          "title": "3.17.a If yes, explain how the metrics would change between the pilot and full deployment.",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_57": {
+          "title": "3.18 Will the technology solution require additional staff support? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_58": {
+          "title": "3.18.a How many additional staff do you think will be needed?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_59": {
+          "title": "3.18.b Is this additional support envisioned to be GDOT staff or external consultant support? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_60": {
+          "title": "3.18.c Are the new position(s) highly specialized with specific certifications? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_61": {
+          "title": "3.19 Does GDOT have the knowledge and training needed to manage this technology today? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_62": {
+          "title": "3.19.a If no, what types of training or upskilling would be required, and in what format?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_63": {
+          "title": "3.20 Would internal roles need to change from current roles/responsibilities to use this technology successfully? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_64": {
+          "title": "3.20.a If yes, how significant would the change be? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_65": {
+          "title": "3.21 Does this technology solution leverage existing systems, data and/or other investments? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_66": {
+          "title": "3.21.a If yes, list the current systems, data and/or investment that can be leveraged and where these are currently owned/maintained/used. [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_67": {
+          "title": "3.22 Can this technology solution benefit multiple offices? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_68": {
+          "title": "3.22.a If yes, list which offices it benefits and how.",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_69": {
+          "title": "3.23 Does this solution support other technologies or programs that GDOT has already invested in? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_70": {
+          "title": "3.23.a If yes, explain how.",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_71": {
+          "title": "3.24 What long-term capabilities could this technology investment enable across GDOT?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_72": {
+          "title": "3.25 Does this technology enable or support an alternative delivery model? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_73": {
+          "title": "3.25.a If yes, which delivery model(s) does this technology support or enable?",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_74": {
+          "title": "3.26 Is there an opportunity for this initiative to generate revenue to offset program costs? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_75": {
+          "title": "3.26.a If yes, briefly describe the revenue opportunity and the associated business model for revenue generation.",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_76": {
+          "title": "3.27 Could this qualify for grants or external funding? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_77": {
+          "title": "3.27.a If yes, which opportunities have been identified? [Score]",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "field_78": {
+          "title": "3.28 Develop a risk and mitigation register for this technology solution based on the findings from 3.1 to 3.27.",
+          "type": "string",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none"
+        },
+        "Created": {
+          "title": "Created",
+          "description": "When this item was created.",
+          "type": "string",
+          "format": "date-time",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "asc,desc",
+          "x-ms-capabilities": {
+            "filterFunctions": [
+              "eq",
+              "gt",
+              "ge",
+              "lt",
+              "le",
+              "ne"
+            ]
+          }
+        },
+        "Modified": {
+          "title": "Modified",
+          "description": "When this item was last changed.",
+          "type": "string",
+          "format": "date-time",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "asc,desc",
+          "x-ms-capabilities": {
+            "filterFunctions": [
+              "eq",
+              "gt",
+              "ge",
+              "lt",
+              "le",
+              "ne"
+            ]
+          }
+        },
+        "OData__ColorTag": {
+          "title": "Color Tag",
+          "type": "string",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "asc,desc",
+          "x-ms-capabilities": {
+            "filterFunctions": [
+              "eq",
+              "startswith"
+            ]
+          },
+          "maxLength": 255
+        },
+        "ComplianceAssetId": {
+          "title": "Compliance Asset Id",
+          "type": "string",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "asc,desc",
+          "x-ms-capabilities": {
+            "filterFunctions": [
+              "eq",
+              "startswith"
+            ]
+          },
+          "maxLength": 255
+        },
+        "OData__FormSourceId_0": {
+          "title": "Created Via",
+          "type": "string",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "asc,desc",
+          "x-ms-capabilities": {
+            "filterFunctions": [
+              "eq",
+              "startswith"
+            ]
+          },
+          "maxLength": 255
+        },
+        "Author#Claims": {
+          "title": "Created By Claims",
+          "type": "string",
+          "description": "Internal identifier for the user who created this item.",
+          "x-ms-permission": "read-only",
+          "x-ms-visibility": "internal"
+        },
+        "Author": {
+          "title": "Created By",
+          "description": "The user who created this item.",
+          "type": "object",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "asc,desc",
+          "x-ms-capabilities": {
+            "filterFunctions": [
+              "eq"
+            ]
+          },
+          "properties": {
+            "@odata.type": {
+              "title": "@odata.type",
+              "x-ms-visibility": "internal",
+              "type": "string",
+              "x-ms-permission": "read-only"
+            },
+            "Claims": {
+              "title": "Claims",
+              "type": "string",
+              "description": "Internal identifier for the user who created this item.",
+              "x-ms-permission": "read-only",
+              "x-ms-dynamic-values": {
+                "operationId": "GetEntityValues",
+                "parameters": {
+                  "dataset": {
+                    "parameter": "dataset"
+                  },
+                  "table": {
+                    "parameter": "table"
+                  },
+                  "id": "1df5e554-ec7e-46a6-901d-d85a3881cb18"
+                },
+                "value-path": "Claims",
+                "value-title": "DisplayName",
+                "value-collection": "value"
+              }
+            },
+            "DisplayName": {
+              "title": "DisplayName",
+              "type": "string",
+              "description": "The name of the user who created this item.",
+              "x-ms-permission": "read-only",
+              "x-ms-capabilities": {
+                "x-ms-sp": {
+                  "OdataQueryName": "Title"
+                },
+                "filterFunctions": [
+                  "eq",
+                  "startswith"
+                ]
+              }
+            },
+            "Email": {
+              "title": "Email",
+              "type": "string",
+              "description": "Email address of the user who created this item.",
+              "format": "email",
+              "x-ms-permission": "read-only",
+              "x-ms-capabilities": {
+                "x-ms-sp": {
+                  "OdataQueryName": "EMail"
+                },
+                "filterFunctions": [
+                  "eq",
+                  "startswith"
+                ]
+              }
+            },
+            "Picture": {
+              "title": "Picture",
+              "type": "string",
+              "description": "Link to a picture of the user who created this item.",
+              "format": "uri",
+              "x-ms-media-kind": "image",
+              "x-ms-media-default-folder-path": "/teams/BusinessIntelligenceData",
+              "x-ms-media-base-url": "https://arcadiso365.sharepoint.com/teams/BusinessIntelligenceData",
+              "x-ms-permission": "read-only"
+            },
+            "Department": {
+              "title": "Department",
+              "type": "string",
+              "description": "Department name of the user who created this item.",
+              "x-ms-permission": "read-only"
+            },
+            "JobTitle": {
+              "title": "JobTitle",
+              "type": "string",
+              "description": "Job title of the user who created this item.",
+              "x-ms-permission": "read-only"
+            }
+          },
+          "x-ms-displayFormat": {
+            "titleProperty": "DisplayName",
+            "subtitleProperty": "Email",
+            "thumbnailProperty": "Picture"
+          }
+        },
+        "Editor#Claims": {
+          "title": "Modified By Claims",
+          "type": "string",
+          "description": "Internal identifier for the user who last changed this item.",
+          "x-ms-permission": "read-only",
+          "x-ms-visibility": "internal"
+        },
+        "Editor": {
+          "title": "Modified By",
+          "description": "The user who last changed this item.",
+          "type": "object",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "asc,desc",
+          "x-ms-capabilities": {
+            "filterFunctions": [
+              "eq"
+            ]
+          },
+          "properties": {
+            "@odata.type": {
+              "title": "@odata.type",
+              "x-ms-visibility": "internal",
+              "type": "string",
+              "x-ms-permission": "read-only"
+            },
+            "Claims": {
+              "title": "Claims",
+              "type": "string",
+              "description": "Internal identifier for the user who last changed this item.",
+              "x-ms-permission": "read-only",
+              "x-ms-dynamic-values": {
+                "operationId": "GetEntityValues",
+                "parameters": {
+                  "dataset": {
+                    "parameter": "dataset"
+                  },
+                  "table": {
+                    "parameter": "table"
+                  },
+                  "id": "d31655d1-1d5b-4511-95a1-7a09e9b75bf2"
+                },
+                "value-path": "Claims",
+                "value-title": "DisplayName",
+                "value-collection": "value"
+              }
+            },
+            "DisplayName": {
+              "title": "DisplayName",
+              "type": "string",
+              "description": "The name of the user who last changed this item.",
+              "x-ms-permission": "read-only",
+              "x-ms-capabilities": {
+                "x-ms-sp": {
+                  "OdataQueryName": "Title"
+                },
+                "filterFunctions": [
+                  "eq",
+                  "startswith"
+                ]
+              }
+            },
+            "Email": {
+              "title": "Email",
+              "type": "string",
+              "description": "Email address of the user who last changed this item.",
+              "format": "email",
+              "x-ms-permission": "read-only",
+              "x-ms-capabilities": {
+                "x-ms-sp": {
+                  "OdataQueryName": "EMail"
+                },
+                "filterFunctions": [
+                  "eq",
+                  "startswith"
+                ]
+              }
+            },
+            "Picture": {
+              "title": "Picture",
+              "type": "string",
+              "description": "Link to a picture of the user who last changed this item.",
+              "format": "uri",
+              "x-ms-media-kind": "image",
+              "x-ms-media-default-folder-path": "/teams/BusinessIntelligenceData",
+              "x-ms-media-base-url": "https://arcadiso365.sharepoint.com/teams/BusinessIntelligenceData",
+              "x-ms-permission": "read-only"
+            },
+            "Department": {
+              "title": "Department",
+              "type": "string",
+              "description": "Department name of the user who last changed this item.",
+              "x-ms-permission": "read-only"
+            },
+            "JobTitle": {
+              "title": "JobTitle",
+              "type": "string",
+              "description": "Job title of the user who last changed this item.",
+              "x-ms-permission": "read-only"
+            }
+          },
+          "x-ms-displayFormat": {
+            "titleProperty": "DisplayName",
+            "subtitleProperty": "Email",
+            "thumbnailProperty": "Picture"
+          }
+        },
+        "{Identifier}": {
+          "title": "Identifier",
+          "description": "Value that can be used in file related actions for selecting a file.",
+          "type": "string",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "none"
+        },
+        "{IsFolder}": {
+          "title": "IsFolder",
+          "description": "True when the item is a folder, false otherwise.",
+          "type": "boolean",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "none"
+        },
+        "{Thumbnail}": {
+          "title": "Thumbnail",
+          "description": "URL to the thumbnails of the item in 3 different sizes, if available.",
+          "type": "object",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "none",
+          "properties": {
+            "@odata.type": {
+              "title": "@odata.type",
+              "x-ms-visibility": "internal",
+              "type": "string",
+              "x-ms-permission": "read-only"
+            },
+            "Small": {
+              "title": "Small",
+              "type": "string",
+              "description": "URL to the small, highly compressed size thumbnail of the item, if available.",
+              "x-ms-permission": "read-only"
+            },
+            "Medium": {
+              "title": "Medium",
+              "type": "string",
+              "description": "URL to the standard size thumbnail of the item, if available.",
+              "x-ms-permission": "read-only"
+            },
+            "Large": {
+              "title": "Large",
+              "type": "string",
+              "description": "URL to the largest size thumbnail of the item, if available.",
+              "x-ms-permission": "read-only"
+            }
+          }
+        },
+        "{Link}": {
+          "title": "Link to item",
+          "description": "Link that can be used to get to the file or list item. Only people with permissions to the item will be able to open the link.",
+          "type": "string",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "none"
+        },
+        "{Name}": {
+          "title": "Name",
+          "description": "File name of the item in document libraries, display name of the item in lists.",
+          "type": "string",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "none"
+        },
+        "{FilenameWithExtension}": {
+          "title": "File name with extension",
+          "description": "For libraries, returns file name including extension. For lists, returns the title property.",
+          "type": "string",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "none"
+        },
+        "{Path}": {
+          "title": "Folder path",
+          "description": "Path to the folder the item is in, relative to the site address.",
+          "type": "string",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "none"
+        },
+        "{FullPath}": {
+          "title": "Full Path",
+          "description": "Full path of an item or a folder or a file",
+          "type": "string",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "none"
+        },
+        "{ModerationStatus}": {
+          "title": "Content approval status",
+          "description": "The content approval status. It can be one of the following: Draft, Pending, Approved, or Rejected",
+          "type": "string",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "none"
+        },
+        "{ModerationComment}": {
+          "title": "Comments associated with the content approval of this list item",
+          "description": "The comments associated with moderation of the list item.",
+          "type": "string",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "none"
+        },
+        "{ContentType}#Id": {
+          "title": "Content type Id",
+          "type": "string",
+          "x-ms-permission": "read-only",
+          "x-ms-visibility": "internal"
+        },
+        "{ContentType}": {
+          "title": "Content type",
+          "description": "Name of the Content type of the item.",
+          "type": "object",
+          "x-ms-permission": "read-write",
+          "x-ms-sort": "none",
+          "properties": {
+            "@odata.type": {
+              "title": "@odata.type",
+              "x-ms-visibility": "internal",
+              "type": "string",
+              "x-ms-permission": "read-write"
+            },
+            "Id": {
+              "title": "Id",
+              "type": "string",
+              "x-ms-dynamic-values": {
+                "operationId": "GetEntityValues",
+                "parameters": {
+                  "dataset": {
+                    "parameter": "dataset"
+                  },
+                  "table": {
+                    "parameter": "table"
+                  },
+                  "id": "4651e8f2-38c9-4ad0-8def-41f743f76f30"
+                },
+                "value-path": "Id",
+                "value-title": "Name",
+                "value-collection": "value"
+              }
+            },
+            "Name": {
+              "title": "Name",
+              "type": "string",
+              "x-ms-permission": "read-only"
+            }
+          },
+          "x-ms-displayFormat": {
+            "titleProperty": "Name"
+          }
+        },
+        "{HasAttachments}": {
+          "title": "Has attachments",
+          "description": "Indicates the presence of attachments in the item.",
+          "type": "boolean",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "none"
+        },
+        "{Attachments}@odata.type": {
+          "title": "{Attachments}",
+          "type": "string",
+          "x-ms-visibility": "internal",
+          "x-ms-permission": "read-write"
+        },
+        "{Attachments}": {
+          "title": "Attachments",
+          "description": "Never returns any data. Use Attachment endpoints to access item attachments.",
+          "x-ms-permission": "read-write",
+          "targetEntity": "attachments",
+          "format": "x-ms-containedMediaEntity",
+          "x-ms-visibility": "internal",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "format": "x-ms-mediaEntity",
+            "x-ms-sort": "none",
+            "properties": {
+              "@odata.type": {
+                "title": "@odata.type",
+                "x-ms-visibility": "internal",
+                "type": "string",
+                "x-ms-permission": "read-write"
+              },
+              "Id": {
+                "title": "Id",
+                "type": "string",
+                "x-ms-keyType": "primary",
+                "x-ms-keyOrder": 1,
+                "x-ms-permission": "read-only"
+              },
+              "AbsoluteUri": {
+                "title": "AbsoluteUri",
+                "type": "string",
+                "format": "uri",
+                "x-ms-permission": "read-only"
+              },
+              "DisplayName": {
+                "title": "DisplayName",
+                "type": "string",
+                "x-ms-permission": "read-only"
+              }
+            }
+          },
+          "@odata.type": "#Collection(Microsoft.Azure.Connectors.SharePoint.SPListItemAttachment)"
+        },
+        "{VersionNumber}": {
+          "title": "Version number",
+          "description": "The version number of the file or the list item.",
+          "type": "string",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "none"
+        },
+        "{TriggerWindowStartToken}": {
+          "title": "Trigger Window Start Token",
+          "description": "A token expressing the time of the last flow check. Use this if you want to check if one or more columns were modified since the last flow check.",
+          "type": "string",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "none"
+        },
+        "{TriggerWindowEndToken}": {
+          "title": "Trigger Window End Token",
+          "description": "A token expressing the time of the current flow check. Use this if you want to check if one or more columns were modified since the last flow check.",
+          "type": "string",
+          "x-ms-permission": "read-only",
+          "x-ms-sort": "none"
+        }
+      },
+      "x-ms-relationships": {
+        "Author": {
+          "targetEntity": "Author",
+          "referentialConstraints": {
+            "Author#Claims": {
+              "referencedProperty": "Claims"
+            }
+          }
+        },
+        "Editor": {
+          "targetEntity": "Editor",
+          "referentialConstraints": {
+            "Editor#Claims": {
+              "referencedProperty": "Claims"
+            }
+          }
+        },
+        "{ContentType}": {
+          "targetEntity": "4651e8f2-38c9-4ad0-8def-41f743f76f30",
+          "referentialConstraints": {
+            "{ContentType}#Id": {
+              "referencedProperty": "Id"
+            }
+          }
+        }
+      },
+      "x-ms-displayFormat": {
+        "propertiesDisplayOrder": [
+          "Title",
+          "field_1",
+          "field_2",
+          "field_3",
+          "field_4",
+          "field_5",
+          "field_6",
+          "field_7",
+          "field_8",
+          "field_9",
+          "field_10",
+          "field_11",
+          "field_12",
+          "field_13",
+          "field_14",
+          "field_15",
+          "field_16",
+          "field_17",
+          "field_18",
+          "field_19",
+          "field_20",
+          "field_21",
+          "field_22",
+          "field_23",
+          "field_24",
+          "field_25",
+          "field_26",
+          "field_27",
+          "field_28",
+          "field_29",
+          "field_30",
+          "field_31",
+          "field_32",
+          "field_33",
+          "field_34",
+          "field_35",
+          "field_36",
+          "field_37",
+          "field_38",
+          "field_39",
+          "field_40",
+          "field_41",
+          "field_42",
+          "field_43",
+          "field_44",
+          "field_45",
+          "field_46",
+          "field_47",
+          "field_48",
+          "field_49",
+          "field_50",
+          "field_51",
+          "field_52",
+          "field_53",
+          "field_54",
+          "field_55",
+          "field_56",
+          "field_57",
+          "field_58",
+          "field_59",
+          "field_60",
+          "field_61",
+          "field_62",
+          "field_63",
+          "field_64",
+          "field_65",
+          "field_66",
+          "field_67",
+          "field_68",
+          "field_69",
+          "field_70",
+          "field_71",
+          "field_72",
+          "field_73",
+          "field_74",
+          "field_75",
+          "field_76",
+          "field_77",
+          "field_78",
+          "{Attachments}"
+        ],
+        "propertiesCompactDisplayOrder": [
+          "Title",
+          "field_1",
+          "field_2",
+          "field_3",
+          "field_4",
+          "field_5",
+          "field_6",
+          "field_7",
+          "field_8",
+          "field_9",
+          "field_10",
+          "field_11",
+          "field_12",
+          "field_13",
+          "field_14",
+          "field_15",
+          "field_16",
+          "field_17",
+          "field_18",
+          "field_19",
+          "field_20",
+          "field_21",
+          "field_22",
+          "field_23",
+          "field_24",
+          "field_25",
+          "field_26",
+          "field_27",
+          "field_28",
+          "field_29",
+          "field_30",
+          "field_31",
+          "field_32",
+          "field_33",
+          "field_34",
+          "field_35",
+          "field_36",
+          "field_37",
+          "field_38",
+          "field_39",
+          "field_40",
+          "field_41",
+          "field_42",
+          "field_43",
+          "field_44",
+          "field_45",
+          "field_46",
+          "field_47",
+          "field_48",
+          "field_49",
+          "field_50",
+          "field_51",
+          "field_52",
+          "field_53",
+          "field_54",
+          "field_55",
+          "field_56",
+          "field_57",
+          "field_58",
+          "field_59",
+          "field_60",
+          "field_61",
+          "field_62",
+          "field_63",
+          "field_64",
+          "field_65",
+          "field_66",
+          "field_67",
+          "field_68",
+          "field_69",
+          "field_70",
+          "field_71",
+          "field_72",
+          "field_73",
+          "field_74",
+          "field_75",
+          "field_76",
+          "field_77",
+          "field_78",
+          "Created",
+          "Modified"
+        ],
+        "propertiesTabularDisplayOrder": [
+          "Title",
+          "field_1",
+          "field_2",
+          "field_3",
+          "field_4",
+          "field_5",
+          "field_6",
+          "field_7",
+          "field_8",
+          "field_9",
+          "field_10",
+          "field_11",
+          "field_12",
+          "field_13",
+          "field_14",
+          "field_15",
+          "field_16",
+          "field_17",
+          "field_18",
+          "field_19",
+          "field_20",
+          "field_21",
+          "field_22",
+          "field_23",
+          "field_24",
+          "field_25",
+          "field_26",
+          "field_27",
+          "field_28",
+          "field_29",
+          "field_30",
+          "field_31",
+          "field_32",
+          "field_33",
+          "field_34",
+          "field_35",
+          "field_36",
+          "field_37",
+          "field_38",
+          "field_39",
+          "field_40",
+          "field_41",
+          "field_42",
+          "field_43",
+          "field_44",
+          "field_45",
+          "field_46",
+          "field_47",
+          "field_48",
+          "field_49",
+          "field_50",
+          "field_51",
+          "field_52",
+          "field_53",
+          "field_54",
+          "field_55",
+          "field_56",
+          "field_57",
+          "field_58",
+          "field_59",
+          "field_60",
+          "field_61",
+          "field_62",
+          "field_63",
+          "field_64",
+          "field_65",
+          "field_66",
+          "field_67",
+          "field_68",
+          "field_69",
+          "field_70",
+          "field_71",
+          "field_72",
+          "field_73",
+          "field_74",
+          "field_75",
+          "field_76",
+          "field_77",
+          "field_78",
+          "Created",
+          "Modified"
+        ]
+      }
+    }
+  },
+  "referencedEntities": {
+    "Author": {
+      "lookupEndpoint": {
+        "path": "/tables/03e7548e-bc74-4e64-a41b-d124208415b8/entities/Author",
+        "capabilities": {
+          "searchable": true,
+          "requiresSearch": false
+        }
+      }
+    },
+    "Editor": {
+      "lookupEndpoint": {
+        "path": "/tables/03e7548e-bc74-4e64-a41b-d124208415b8/entities/Editor",
+        "capabilities": {
+          "searchable": true,
+          "requiresSearch": false
+        }
+      }
+    },
+    "4651e8f2-38c9-4ad0-8def-41f743f76f30": {
+      "lookupEndpoint": {
+        "path": "/tables/03e7548e-bc74-4e64-a41b-d124208415b8/entities/%257bContentType%257d",
+        "capabilities": {
+          "searchable": true,
+          "requiresSearch": false
+        }
+      }
+    }
+  },
+  "webUrl": "https://arcadiso365.sharepoint.com/teams/BusinessIntelligenceData/Lists/DecisionFrameworkQuestions/AllItems.aspx"
+}

@@ -1,0 +1,1 @@
+export { propagateQueryPlugin } from './vite-plugin-propagate-query.ts';

@@ -1,0 +1,1410 @@
+{
+  "version": 1,
+  "artifactProposal": {
+    "name": [
+      "Tech decision portal"
+    ],
+    "description": [
+      "A guided, tax-form-style portal with AI document intake, review-first extraction, and controlled prefill of Plan, Pilot, and Implement forms."
+    ],
+    "userTypes": [
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Governance committee"
+        ],
+        "description": [
+          "Team that reviews, evaluates, and prioritizes submissions."
+        ]
+      },
+      {
+        "userType": [
+          "Governance committee"
+        ],
+        "description": [
+          "Team that reviews, evaluates, and prioritizes submissions."
+        ]
+      },
+      {
+        "userType": [
+          "Governance committee"
+        ],
+        "description": [
+          "Team that reviews, evaluates, and prioritizes submissions."
+        ]
+      },
+      {
+        "userType": [
+          "Governance committee"
+        ],
+        "description": [
+          "Team that reviews, evaluates, and prioritizes submissions."
+        ]
+      },
+      {
+        "userType": [
+          "Governance committee"
+        ],
+        "description": [
+          "Team that reviews, evaluates, and prioritizes submissions."
+        ]
+      },
+      {
+        "userType": [
+          "Governance committee"
+        ],
+        "description": [
+          "Team that reviews, evaluates, and prioritizes submissions."
+        ]
+      },
+      {
+        "userType": [
+          "Governance committee"
+        ],
+        "description": [
+          "Team that reviews, evaluates, and prioritizes submissions."
+        ]
+      },
+      {
+        "userType": [
+          "Governance committee"
+        ],
+        "description": [
+          "Team that reviews, evaluates, and prioritizes submissions."
+        ]
+      },
+      {
+        "userType": [
+          "Executive committee"
+        ],
+        "description": [
+          "Leaders who review budgets, benefits, and schedules for final approval."
+        ]
+      },
+      {
+        "userType": [
+          "Executive committee"
+        ],
+        "description": [
+          "Leaders who review budgets, benefits, and schedules for final approval."
+        ]
+      },
+      {
+        "userType": [
+          "Executive committee"
+        ],
+        "description": [
+          "Leaders who review budgets, benefits, and schedules for final approval."
+        ]
+      },
+      {
+        "userType": [
+          "Executive committee"
+        ],
+        "description": [
+          "Leaders who review budgets, benefits, and schedules for final approval."
+        ]
+      },
+      {
+        "userType": [
+          "Executive committee"
+        ],
+        "description": [
+          "Leaders who review budgets, benefits, and schedules for final approval."
+        ]
+      },
+      {
+        "userType": [
+          "Executive committee"
+        ],
+        "description": [
+          "Leaders who review budgets, benefits, and schedules for final approval."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      },
+      {
+        "userType": [
+          "Submitter"
+        ],
+        "description": [
+          "Staff who propose new transportation technology ideas or initiatives."
+        ]
+      }
+    ],
+    "userStories": [
+      {
+        "id": [
+          "us01"
+        ],
+        "userStory": [
+          "Submit a new technology idea so that I can begin the plan phase."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us02"
+        ],
+        "userStory": [
+          "Answer guided questions sequentially so that I provide complete and structured information."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us03"
+        ],
+        "userStory": [
+          "View a progress tracker so that I know which sections are complete or incomplete."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us04"
+        ],
+        "userStory": [
+          "Search a knowledge hub so that I can check existing technologies, processes, contacts, and templates."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us05"
+        ],
+        "userStory": [
+          "Upload documents and templates so that I can support my submission with evidence."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us06"
+        ],
+        "userStory": [
+          "Review my submission history so that I can track updates and past iterations."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us07"
+        ],
+        "userStory": [
+          "View the status of my submission so that I understand where it is in the approval workflow."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us08"
+        ],
+        "userStory": [
+          "Receive notifications for required actions so that I can advance my submission."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us09"
+        ],
+        "userStory": [
+          "Edit my responses before final submission so that I can ensure accuracy."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us10"
+        ],
+        "userStory": [
+          "Generate a grant-ready plan so that I can prepare for potential funding opportunities."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us11"
+        ],
+        "userStory": [
+          "View all technology submissions so that I can review them holistically."
+        ],
+        "userType": [
+          "Governance committee"
+        ]
+      },
+      {
+        "id": [
+          "us12"
+        ],
+        "userStory": [
+          "Drill into submission details so that I can evaluate completeness and quality."
+        ],
+        "userType": [
+          "Governance committee"
+        ]
+      },
+      {
+        "id": [
+          "us13"
+        ],
+        "userStory": [
+          "Assess risks, benefits, and alignment so that I can determine priority."
+        ],
+        "userType": [
+          "Governance committee"
+        ]
+      },
+      {
+        "id": [
+          "us14"
+        ],
+        "userStory": [
+          "Score or rank submissions so that I can support prioritization decisions."
+        ],
+        "userType": [
+          "Governance committee"
+        ]
+      },
+      {
+        "id": [
+          "us15"
+        ],
+        "userStory": [
+          "Track pilot results so that I can evaluate viability, feasibility, and desirability."
+        ],
+        "userType": [
+          "Governance committee"
+        ]
+      },
+      {
+        "id": [
+          "us16"
+        ],
+        "userStory": [
+          "Provide feedback to submitters so that I can guide improvements."
+        ],
+        "userType": [
+          "Governance committee"
+        ]
+      },
+      {
+        "id": [
+          "us17"
+        ],
+        "userStory": [
+          "Monitor progress across phases so that I can ensure governance oversight."
+        ],
+        "userType": [
+          "Governance committee"
+        ]
+      },
+      {
+        "id": [
+          "us18"
+        ],
+        "userStory": [
+          "View a searchable repository of all past decisions so that I can avoid duplicate efforts."
+        ],
+        "userType": [
+          "Governance committee"
+        ]
+      },
+      {
+        "id": [
+          "us19"
+        ],
+        "userStory": [
+          "View budget needs for each submission so that I can make informed funding decisions."
+        ],
+        "userType": [
+          "Executive committee"
+        ]
+      },
+      {
+        "id": [
+          "us20"
+        ],
+        "userStory": [
+          "View total portfolio budget so that I can assess overall financial impact."
+        ],
+        "userType": [
+          "Executive committee"
+        ]
+      },
+      {
+        "id": [
+          "us21"
+        ],
+        "userStory": [
+          "View total benefits across all initiatives so that I can understand strategic value."
+        ],
+        "userType": [
+          "Executive committee"
+        ]
+      },
+      {
+        "id": [
+          "us22"
+        ],
+        "userStory": [
+          "Review implementation schedules so that I can anticipate organizational impacts."
+        ],
+        "userType": [
+          "Executive committee"
+        ]
+      },
+      {
+        "id": [
+          "us23"
+        ],
+        "userStory": [
+          "Access dashboards summarizing technologies so that I can quickly understand the pipeline."
+        ],
+        "userType": [
+          "Executive committee"
+        ]
+      },
+      {
+        "id": [
+          "us24"
+        ],
+        "userStory": [
+          "Approve final recommendations so that initiatives can move to implementation."
+        ],
+        "userType": [
+          "Executive committee"
+        ]
+      },
+      {
+        "id": [
+          "us25"
+        ],
+        "userStory": [
+          "Upload a Word or similar document at the start of a new submission so that the system can extract information and pre-fill Plan, Pilot, and Implement answers for me."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us26"
+        ],
+        "userStory": [
+          "Review and edit the extracted answers before they are saved as official responses so that I can ensure accuracy if the system pre-fills content from my uploaded document."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us27"
+        ],
+        "userStory": [
+          "Upload a document and have the system extract clean, human-readable text so that only validated content is used for pre-filling answers."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us28"
+        ],
+        "userStory": [
+          "Receive a prompt to upload a text-based document if my original upload cannot be cleanly read or contains garbled characters so that the submission process only continues with readable content."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us29"
+        ],
+        "userStory": [
+          "Have all Plan, Pilot, Implement, and Technology Submission questions gathered first and then answered one by one from validated, readable extracted text, ensuring unreadable content is never shown to users."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us30"
+        ],
+        "userStory": [
+          "Upload a document and ask free-form questions against that uploaded document, with answers provided in the Copilot panel, so that I can get conversational Q&A grounded strictly in the uploaded document content."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us31"
+        ],
+        "userStory": [
+          "Ask a free-form question against the uploaded document and receive Copilot responses that include citations pointing back to specific sections or pages of the uploaded document used to generate each answer, so that I can verify and trust the information provided."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us32"
+        ],
+        "userStory": [
+          "Be guided through a mandatory new submission flow that requires choosing between Check Existing Initiatives, Add a New Initiative, or Explore and Learn (Knowledge Hub) so that duplicate submissions are prevented and the correct process entry point is followed."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us33"
+        ],
+        "userStory": [
+          "Access a one-stop marketplace for initiatives and technologies so that I can explore, compare, and select relevant solutions in a single place."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us34"
+        ],
+        "userStory": [
+          "Specify required skills including Cyber Security and Data Governance so that all necessary competencies and compliance needs are evaluated for my submission."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us35"
+        ],
+        "userStory": [
+          "Indicate whether my submission will have a pilot phase using a clear Yes/No option so that the process is transparent and standardized."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us36"
+        ],
+        "userStory": [
+          "Select from three options in a framework scenario tab so that my initiative is categorized and processed according to established framework guidelines."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      },
+      {
+        "id": [
+          "us37"
+        ],
+        "userStory": [
+          "Experience a clean, intuitive, and guided user interface for all interactions so that my submission process is streamlined and easy to navigate."
+        ],
+        "userType": [
+          "Submitter"
+        ]
+      }
+    ]
+  },
+  "conversationHistory": [
+    {
+      "role": "user",
+      "content": "Implement strict 100-character limit validation for cybersecurity readiness field in the Code App UI.\n\nGOAL:\nPrevent users from entering more than 100 characters and ensure Dataverse validation never fails.\n\n---\n\n## PART 1 — INPUT FIELD RESTRICTION\n\nUpdate the textarea/input field:\n\n* Add maxLength = 100\n\nExample:\n\n<textarea\n  {...form.register(\"cybersecurityReadinessSummary\")}\n  maxLength={100}\n/>\n\n-----------------------------------\nPART 2 — CHARACTER COUNTER (UX IMPROVEMENT)\n-----------------------------------\n\nDisplay live character count:\n\n<p>\n  {form.watch(\"cybersecurityReadinessSummary\")?.length || 0}/100 characters\n</p>\n\n-----------------------------------\nPART 3 — VALIDATION RULE (REQUIRED)\n-----------------------------------\n\nAdd validation in react-hook-form:\n\ncybersecurityReadinessSummary: z\n  .string()\n  .max(100, \"Maximum 100 characters allowed\")\n\n-----------------------------------\nPART 4 — BLOCK SUBMISSION\n-----------------------------------\n\nEnsure form submission does NOT proceed if validation fails.\n\n-----------------------------------\nPART 5 — SAFETY BACKEND TRUNCATION\n-----------------------------------\n\nEven with UI restriction, enforce:\n\ncr6ac_cybersecurityreadinesssummary:\n  data.cybersecurityReadinessSummary?.substring(0, 100)\n\n-----------------------------------\nEXPECTED RESULT\n-----------------------------------\n\n- User cannot type beyond 100 characters\n- Live counter shows usage\n- Validation error shown if exceeded\n- No Dataverse validation errors\n- Submission always succeeds"
+    },
+    {
+      "role": "assistant",
+      "content": "feat: add character limit and counter to cybersecurity summary field"
+    }
+  ],
+  "dataModelV2": {
+    "tables": [
+      {
+        "id": "cra6c_technologysubmission",
+        "dataSourceType": "Dataverse",
+        "displayName": "Technology Submission",
+        "fields": [
+          {
+            "id": "cra6c_submissiontitle",
+            "name": "Submission Title",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_submitter",
+            "name": "Submitter",
+            "type": "Lookup",
+            "required": true,
+            "referencedTableId": "cra6c_user1"
+          },
+          {
+            "id": "cra6c_submissiondate",
+            "name": "Submission Date",
+            "type": "DateOnly",
+            "required": true
+          },
+          {
+            "id": "cra6c_status",
+            "name": "Status",
+            "type": "Lookup",
+            "required": true,
+            "referencedTableId": "cra6c_submissionstatus"
+          },
+          {
+            "id": "cra6c_totallifecyclecost",
+            "name": "Total Lifecycle Cost",
+            "type": "Currency",
+            "required": false
+          },
+          {
+            "id": "cra6c_totalbenefits",
+            "name": "Total Benefits",
+            "type": "Currency",
+            "required": false
+          },
+          {
+            "id": "cra6c_overallrisk",
+            "name": "Overall Risk",
+            "type": "Lookup",
+            "required": false,
+            "referencedTableId": "cra6c_risk"
+          },
+          {
+            "id": "cra6c_alignmentwithstrategicgoal",
+            "name": "Alignment with Strategic Goal",
+            "type": "Lookup",
+            "required": false,
+            "referencedTableId": "cra6c_strategicgoal"
+          },
+          {
+            "id": "cra6c_relatedprograms",
+            "name": "Related Programs",
+            "type": "MultiChoices",
+            "required": false,
+            "choices": [
+              {
+                "name": "3",
+                "value": 461960000
+              },
+              {
+                "name": "4",
+                "value": 461960001
+              },
+              {
+                "name": "Program 1",
+                "value": 461960002
+              },
+              {
+                "name": "Program 2",
+                "value": 461960003
+              },
+              {
+                "name": "Program 3",
+                "value": 461960004
+              }
+            ]
+          },
+          {
+            "id": "cra6c_budgetneeded",
+            "name": "Budget Needed",
+            "type": "Currency",
+            "required": false
+          },
+          {
+            "id": "cra6c_schedulesummary",
+            "name": "Schedule Summary",
+            "type": "MultipleLinesText",
+            "required": false
+          }
+        ],
+        "primaryIdFieldId": "cra6c_technologysubmissionid",
+        "primaryNameFieldId": ""
+      },
+      {
+        "id": "cra6c_user1",
+        "dataSourceType": "Dataverse",
+        "displayName": "User",
+        "fields": [
+          {
+            "id": "cra6c_username",
+            "name": "User Name",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_role",
+            "name": "Role",
+            "type": "Choice",
+            "required": true,
+            "choices": [
+              {
+                "name": "Submitter",
+                "value": 461960000
+              },
+              {
+                "name": "Governance Committee",
+                "value": 461960001
+              },
+              {
+                "name": "Executive Committee",
+                "value": 461960002
+              }
+            ]
+          },
+          {
+            "id": "cra6c_email",
+            "name": "Email",
+            "type": "Email",
+            "required": false
+          }
+        ],
+        "primaryIdFieldId": "cra6c_user1id",
+        "primaryNameFieldId": ""
+      },
+      {
+        "id": "cra6c_planphase",
+        "dataSourceType": "Dataverse",
+        "displayName": "Plan Phase",
+        "fields": [
+          {
+            "id": "cra6c_plantitle",
+            "name": "Plan Title",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_submission",
+            "name": "Submission",
+            "type": "Lookup",
+            "required": true,
+            "referencedTableId": "cra6c_technologysubmission"
+          },
+          {
+            "id": "cra6c_problemstatement",
+            "name": "Problem Statement",
+            "type": "MultipleLinesText",
+            "required": false
+          },
+          {
+            "id": "cra6c_solutionoptions",
+            "name": "Solution Options",
+            "type": "MultipleLinesText",
+            "required": false
+          },
+          {
+            "id": "cra6c_checkedexistingtechnologies",
+            "name": "Checked Existing Technologies",
+            "type": "YesNo",
+            "required": false
+          },
+          {
+            "id": "cra6c_checkedexistingdata",
+            "name": "Checked Existing Data",
+            "type": "YesNo",
+            "required": false
+          },
+          {
+            "id": "cra6c_notes",
+            "name": "Notes",
+            "type": "MultipleLinesText",
+            "required": false
+          }
+        ],
+        "primaryIdFieldId": "cra6c_planphaseid",
+        "primaryNameFieldId": ""
+      },
+      {
+        "id": "cra6c_pilotphase",
+        "dataSourceType": "Dataverse",
+        "displayName": "Pilot Phase",
+        "fields": [
+          {
+            "id": "cra6c_pilotphasetitle",
+            "name": "Pilot Phase Title",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_submission",
+            "name": "Submission",
+            "type": "Lookup",
+            "required": true,
+            "referencedTableId": "cra6c_technologysubmission"
+          },
+          {
+            "id": "cra6c_feasibilityscore",
+            "name": "Feasibility Score",
+            "type": "Decimal",
+            "required": false
+          },
+          {
+            "id": "cra6c_viabilityscore",
+            "name": "Viability Score",
+            "type": "Decimal",
+            "required": false
+          },
+          {
+            "id": "cra6c_desirabilityscore",
+            "name": "Desirability Score",
+            "type": "Decimal",
+            "required": false
+          },
+          {
+            "id": "cra6c_pilotproject",
+            "name": "Pilot Project",
+            "type": "Lookup",
+            "required": false,
+            "referencedTableId": "cra6c_pilotproject"
+          },
+          {
+            "id": "cra6c_pilotcorridor",
+            "name": "Pilot Corridor",
+            "type": "Lookup",
+            "required": false,
+            "referencedTableId": "cra6c_pilotcorridor"
+          },
+          {
+            "id": "cra6c_governancenotes",
+            "name": "Governance Notes",
+            "type": "MultipleLinesText",
+            "required": false
+          }
+        ],
+        "primaryIdFieldId": "cra6c_pilotphaseid",
+        "primaryNameFieldId": ""
+      },
+      {
+        "id": "cra6c_implementphase",
+        "dataSourceType": "Dataverse",
+        "displayName": "Implement Phase",
+        "fields": [
+          {
+            "id": "cra6c_implementphasetitle",
+            "name": "Implement Phase Title",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_submission",
+            "name": "Submission",
+            "type": "Lookup",
+            "required": true,
+            "referencedTableId": "cra6c_technologysubmission"
+          },
+          {
+            "id": "cra6c_operationalizationplan",
+            "name": "Operationalization Plan",
+            "type": "MultipleLinesText",
+            "required": false
+          },
+          {
+            "id": "cra6c_changemanagementplan",
+            "name": "Change Management Plan",
+            "type": "MultipleLinesText",
+            "required": false
+          },
+          {
+            "id": "cra6c_implementationschedule",
+            "name": "Implementation Schedule",
+            "type": "MultipleLinesText",
+            "required": false
+          }
+        ],
+        "primaryIdFieldId": "cra6c_implementphaseid",
+        "primaryNameFieldId": ""
+      },
+      {
+        "id": "cra6c_submissionstatus",
+        "dataSourceType": "Dataverse",
+        "displayName": "Submission Status",
+        "fields": [
+          {
+            "id": "cra6c_statusname",
+            "name": "Status Name",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_statustype",
+            "name": "Status Type",
+            "type": "Choice",
+            "required": true,
+            "choices": [
+              {
+                "name": "Pending",
+                "value": 461960000
+              },
+              {
+                "name": "In Progress",
+                "value": 461960001
+              },
+              {
+                "name": "Completed",
+                "value": 461960002
+              },
+              {
+                "name": "Rejected",
+                "value": 461960003
+              },
+              {
+                "name": "Approved",
+                "value": 461960004
+              }
+            ]
+          }
+        ],
+        "primaryIdFieldId": "cra6c_submissionstatusid",
+        "primaryNameFieldId": ""
+      },
+      {
+        "id": "cra6c_technologyprogram",
+        "dataSourceType": "Dataverse",
+        "displayName": "Technology Program",
+        "fields": [
+          {
+            "id": "cra6c_programname",
+            "name": "Program Name",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_description",
+            "name": "Description",
+            "type": "MultipleLinesText",
+            "required": false
+          }
+        ],
+        "primaryIdFieldId": "cra6c_technologyprogramid",
+        "primaryNameFieldId": ""
+      },
+      {
+        "id": "cra6c_risk",
+        "dataSourceType": "Dataverse",
+        "displayName": "Risk",
+        "fields": [
+          {
+            "id": "cra6c_riskname",
+            "name": "Risk Name",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_description",
+            "name": "Description",
+            "type": "MultipleLinesText",
+            "required": false
+          }
+        ],
+        "primaryIdFieldId": "cra6c_riskid",
+        "primaryNameFieldId": ""
+      },
+      {
+        "id": "cra6c_strategicgoal",
+        "dataSourceType": "Dataverse",
+        "displayName": "Strategic Goal",
+        "fields": [
+          {
+            "id": "cra6c_goalname",
+            "name": "Goal Name",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_description",
+            "name": "Description",
+            "type": "MultipleLinesText",
+            "required": false
+          }
+        ],
+        "primaryIdFieldId": "cra6c_strategicgoalid",
+        "primaryNameFieldId": ""
+      },
+      {
+        "id": "cra6c_pilotproject",
+        "dataSourceType": "Dataverse",
+        "displayName": "Pilot Project",
+        "fields": [
+          {
+            "id": "cra6c_pilotprojectname",
+            "name": "Pilot Project Name",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_description",
+            "name": "Description",
+            "type": "MultipleLinesText",
+            "required": false
+          }
+        ],
+        "primaryIdFieldId": "cra6c_pilotprojectid",
+        "primaryNameFieldId": ""
+      },
+      {
+        "id": "cra6c_pilotcorridor",
+        "dataSourceType": "Dataverse",
+        "displayName": "Pilot Corridor",
+        "fields": [
+          {
+            "id": "cra6c_pilotcorridorname",
+            "name": "Pilot Corridor Name",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_description",
+            "name": "Description",
+            "type": "MultipleLinesText",
+            "required": false
+          }
+        ],
+        "primaryIdFieldId": "cra6c_pilotcorridorid",
+        "primaryNameFieldId": ""
+      },
+      {
+        "id": "cra6c_notification",
+        "dataSourceType": "Dataverse",
+        "displayName": "Notification",
+        "fields": [
+          {
+            "id": "cra6c_notificationtitle",
+            "name": "Notification Title",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_user",
+            "name": "User",
+            "type": "Lookup",
+            "required": true,
+            "referencedTableId": "cra6c_user1"
+          },
+          {
+            "id": "cra6c_submission",
+            "name": "Submission",
+            "type": "Lookup",
+            "required": true,
+            "referencedTableId": "cra6c_technologysubmission"
+          },
+          {
+            "id": "cra6c_message",
+            "name": "Message",
+            "type": "MultipleLinesText",
+            "required": true
+          },
+          {
+            "id": "cra6c_datesent",
+            "name": "Date Sent",
+            "type": "DateAndTime",
+            "required": true
+          },
+          {
+            "id": "cra6c_isread",
+            "name": "Is Read",
+            "type": "YesNo",
+            "required": false
+          }
+        ],
+        "primaryIdFieldId": "cra6c_notificationid",
+        "primaryNameFieldId": ""
+      },
+      {
+        "id": "cra6c_programextension",
+        "dataSourceType": "Dataverse",
+        "displayName": "Program Extension",
+        "fields": [
+          {
+            "id": "cra6c_programname",
+            "name": "Program Name",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_description",
+            "name": "Description",
+            "type": "MultipleLinesText",
+            "required": false
+          }
+        ],
+        "primaryIdFieldId": "cra6c_programextensionid",
+        "primaryNameFieldId": ""
+      },
+      {
+        "id": "cra6c_technologysubmissionextension",
+        "dataSourceType": "Dataverse",
+        "displayName": "Technology Submission Extension",
+        "fields": [
+          {
+            "id": "cra6c_extensionname",
+            "name": "Extension Name",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_technologysubmission",
+            "name": "Technology Submission",
+            "type": "Lookup",
+            "required": false,
+            "referencedTableId": "cra6c_technologysubmission"
+          },
+          {
+            "id": "cra6c_skillsrequirements",
+            "name": "Skills Requirements",
+            "type": "MultiChoices",
+            "required": true,
+            "choices": [
+              {
+                "name": "Cyber Security",
+                "value": 461960000
+              },
+              {
+                "name": "Data Governance",
+                "value": 461960001
+              }
+            ]
+          },
+          {
+            "id": "cra6c_pilotphaseindicator",
+            "name": "Pilot Phase Indicator",
+            "type": "YesNo",
+            "required": true
+          },
+          {
+            "id": "cra6c_frameworkscenario",
+            "name": "Framework Scenario",
+            "type": "Choice",
+            "required": true,
+            "choices": [
+              {
+                "name": "Already Explored",
+                "value": 461960000
+              },
+              {
+                "name": "Exploring New Initiative",
+                "value": 461960001
+              },
+              {
+                "name": "Existing Program",
+                "value": 461960002
+              }
+            ]
+          }
+        ],
+        "primaryIdFieldId": "cra6c_technologysubmissionextensionid",
+        "primaryNameFieldId": ""
+      },
+      {
+        "id": "cra6c_pilotphaseextension",
+        "dataSourceType": "Dataverse",
+        "displayName": "Pilot Phase Extension",
+        "fields": [
+          {
+            "id": "cra6c_extensionname",
+            "name": "Extension Name",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_pilotphase",
+            "name": "Pilot Phase",
+            "type": "Lookup",
+            "required": false,
+            "referencedTableId": "cra6c_pilotphase"
+          },
+          {
+            "id": "cra6c_cybersecurityreadinesssummary",
+            "name": "Cybersecurity Readiness Summary",
+            "type": "Text",
+            "required": true
+          },
+          {
+            "id": "cra6c_messagetrustauthentication",
+            "name": "Message Trust & Authentication",
+            "type": "Choice",
+            "required": true,
+            "choices": [
+              {
+                "name": "SCMS",
+                "value": 461960000
+              },
+              {
+                "name": "Vendor-managed security",
+                "value": 461960001
+              },
+              {
+                "name": "Internal/custom security mechanism",
+                "value": 461960002
+              },
+              {
+                "name": "Not defined yet",
+                "value": 461960003
+              }
+            ]
+          },
+          {
+            "id": "cra6c_cyberincidentauthorityresponse",
+            "name": "Cyber Incident Authority & Response",
+            "type": "Choice",
+            "required": true,
+            "choices": [
+              {
+                "name": "DOT Traffic Operations",
+                "value": 461960000
+              },
+              {
+                "name": "DOT IT/Security Team",
+                "value": 461960001
+              },
+              {
+                "name": "Joint Traffic + IT decision",
+                "value": 461960002
+              },
+              {
+                "name": "Vendor",
+                "value": 461960003
+              },
+              {
+                "name": "Not defined yet",
+                "value": 461960004
+              }
+            ]
+          },
+          {
+            "id": "cra6c_systemfallbackbehavior",
+            "name": "System Fallback Behavior",
+            "type": "Choice",
+            "required": true,
+            "choices": [
+              {
+                "name": "Automatically revert to traditional ITS/signal logic",
+                "value": 461960000
+              },
+              {
+                "name": "Continue with limited V2X functionality",
+                "value": 461960001
+              },
+              {
+                "name": "Require manual operator intervention",
+                "value": 461960002
+              },
+              {
+                "name": "Not defined yet",
+                "value": 461960003
+              }
+            ]
+          }
+        ],
+        "primaryIdFieldId": "cra6c_pilotphaseextensionid",
+        "primaryNameFieldId": ""
+      }
+    ]
+  }
+}

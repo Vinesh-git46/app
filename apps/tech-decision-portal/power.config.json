@@ -1,0 +1,50 @@
+{
+  "appDisplayName": "Tech decision portal",
+  "description": "A guided submission and evaluation portal for staff, governance, and executives to manage transportation technology ideas.",
+  "buildPath": "./dist",
+  "buildEntryPoint": "index.html",
+  "logoPath": "Default",
+  "localAppUrl": "http://localhost:5173/",
+  "appId": "8c269783-3cc3-45a9-8612-466868bf4a47",
+  "tags": {
+    "planId": "",
+    "projectId": "7f5493ee-48ec-4be5-a4ae-00ef5f6d27b4"
+  },
+  "connectionReferences": {
+    "f02bfbdc0a9249938d57201626cfe4ed": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+      "displayName": "SharePoint",
+      "dataSources": [
+        "assesmentsynopsis",
+        "questionknowledgemapping",
+        "knowledgesources",
+        "blueprintquestions",
+        "decisionframeworkquestions"
+      ],
+      "authenticationType": null,
+      "sharedConnectionId": null,
+      "dataSets": {
+        "https%253A%252F%252Farcadiso365.sharepoint.com%252Fteams%252FBusinessIntelligenceData": {
+          "dataSources": {
+            "assesmentsynopsis": {
+              "tableName": "51a2e57a-e652-4cd2-bdce-d01d2ab1a3e1"
+            },
+            "questionknowledgemapping": {
+              "tableName": "5d2fd0ba-1599-4e78-9ffd-fff4e4b9e8ea"
+            },
+            "knowledgesources": {
+              "tableName": "3f83ffc4-fa6a-4181-bc77-ced2a31d0067"
+            },
+            "blueprintquestions": {
+              "tableName": "265815f4-8239-4f02-b47e-a83a68fc332d"
+            },
+            "decisionframeworkquestions": {
+              "tableName": "03e7548e-bc74-4e64-a41b-d124208415b8"
+            }
+          }
+        }
+      }
+    }
+  },
+  "databaseReferences": {}
+}

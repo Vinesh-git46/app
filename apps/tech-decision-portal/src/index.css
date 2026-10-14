@@ -1,0 +1,376 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Transportation Tech Framework Theme - Industrial/Technical Aesthetic */
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-skeleton: var(--skeleton);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --font-display: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Code', 'SF Mono', 'Consolas', monospace;
+}
+
+:root {
+  --radius: 0.5rem;
+  /* GDOT official brand palette: blue, green, gold, magenta, teal */
+  --background: oklch(0.97 0.012 245);
+  --foreground: oklch(0.18 0.025 245);
+  --card: #ffffff;
+  --card-foreground: oklch(0.18 0.025 245);
+  --popover: #ffffff;
+  --popover-foreground: oklch(0.18 0.025 245);
+  --primary: #045594;
+  --primary-foreground: #ffffff;
+  --secondary: #009f94;
+  --secondary-foreground: #ffffff;
+  --muted: oklch(0.92 0.018 245);
+  --muted-foreground: oklch(0.34 0.025 245);
+  --accent: #f0b31d;
+  --accent-foreground: oklch(0.18 0.025 80);
+  --skeleton: oklch(0.88 0.02 245);
+  --destructive: #ca006c;
+  --border: oklch(0.80 0.018 245);
+  --input: oklch(0.88 0.018 245);
+  --ring: #009f94;
+  --chart-1: #045594;
+  --chart-2: #13784b;
+  --chart-3: #f0b31d;
+  --chart-4: #009f94;
+  --chart-5: #ca006c;
+  --sidebar: #045594;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #f0b31d;
+  --sidebar-primary-foreground: oklch(0.18 0.025 80);
+  --sidebar-accent: #13784b;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #009f94;
+  --sidebar-ring: #f0b31d;
+  /* Custom GDOT status colors */
+  --status-pending: #f0b31d;
+  --status-progress: #045594;
+  --status-complete: #13784b;
+  --status-rejected: #ca006c;
+  --status-approved: #13784b;
+}
+
+.dark {
+  --background: oklch(0.13 0.025 205);
+  --foreground: oklch(0.96 0.005 205);
+  --card: oklch(0.17 0.03 205);
+  --card-foreground: oklch(0.96 0.005 205);
+  --popover: oklch(0.17 0.03 205);
+  --popover-foreground: oklch(0.96 0.005 205);
+  --primary: #045594;
+  --primary-foreground: #ffffff;
+  --secondary: #13784b;
+  --secondary-foreground: #ffffff;
+  --muted: oklch(0.22 0.035 245);
+  --muted-foreground: oklch(0.85 0.015 245);
+  --accent: #f0b31d;
+  --accent-foreground: oklch(0.18 0.025 80);
+  --skeleton: oklch(0.24 0.035 245);
+  --destructive: #ca006c;
+  --border: oklch(0.31 0.035 245);
+  --input: oklch(0.24 0.035 245);
+  --ring: #009f94;
+  --chart-1: #045594;
+  --chart-2: #13784b;
+  --chart-3: #f0b31d;
+  --chart-4: #009f94;
+  --chart-5: #ca006c;
+  --sidebar: oklch(0.17 0.03 245);
+  --sidebar-foreground: oklch(0.96 0.005 245);
+  --sidebar-primary: #f0b31d;
+  --sidebar-primary-foreground: oklch(0.18 0.025 80);
+  --sidebar-accent: #13784b;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #009f94;
+  --sidebar-ring: #f0b31d;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  p, span, label, li {
+    line-height: 1.6;
+  }
+}
+
+/* Phase Progress Indicators */
+.phase-plan { --phase-color: var(--chart-1); }
+.phase-pilot { --phase-color: var(--chart-2); }
+.phase-implement { --phase-color: var(--chart-3); }
+
+.phase-indicator {
+  background: linear-gradient(135deg, oklch(from var(--phase-color) l c h / 0.2), oklch(from var(--phase-color) l c h / 0.05));
+  border-left: 4px solid var(--phase-color);
+}
+
+/* Status badges */
+.status-badge {
+  @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium;
+}
+.status-badge-pending {
+  background: oklch(0.95 0.08 75);
+  color: oklch(0.45 0.12 75);
+}
+.status-badge-progress {
+  background: oklch(0.92 0.06 250);
+  color: oklch(0.40 0.12 250);
+}
+.status-badge-complete {
+  background: oklch(0.92 0.08 145);
+  color: oklch(0.40 0.15 145);
+}
+.status-badge-approved {
+  background: oklch(0.90 0.10 145);
+  color: oklch(0.35 0.18 145);
+}
+.status-badge-rejected {
+  background: oklch(0.92 0.08 25);
+  color: oklch(0.45 0.15 25);
+}
+
+/* Wizard step styles */
+.wizard-step {
+  @apply relative flex items-center gap-3 p-4 rounded-lg transition-all duration-200;
+}
+.wizard-step-complete {
+  background: #13784b;
+  color: #ffffff;
+  border-left: 4px solid #13784b;
+}
+ .wizard-step-current {
+  background: #f0b31d;
+  color: oklch(0.16 0.025 80);
+  border-left: 4px solid #f0b31d;
+  box-shadow: 0 10px 22px oklch(0.25 0.04 245 / 0.12);
+}
+ .wizard-step-pending {
+  @apply bg-muted border-l-4 border-border;
+}
+
+/* Metric cards */
+.metric-card {
+  @apply relative overflow-hidden rounded-xl border bg-card p-6;
+}
+.metric-card::before {
+  content: '';
+  @apply absolute inset-0 opacity-5;
+  background: linear-gradient(135deg, currentColor 0%, transparent 50%);
+}
+
+/* Form sections */
+.form-section {
+  @apply space-y-4 p-6 rounded-xl bg-card border;
+}
+.form-section-header {
+  @apply flex items-center gap-3 pb-4 border-b mb-4;
+}
+
+/* Knowledge hub cards */
+.knowledge-card {
+  @apply relative overflow-hidden rounded-xl border bg-card transition-all duration-300;
+}
+.knowledge-card:hover {
+  @apply shadow-lg border-primary/30 -translate-y-0.5;
+}
+
+/* Data grid */
+.data-grid {
+  @apply grid gap-4;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+/* Modern minimal scrollbar - sidebar */
+.sidebar-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.sidebar-scrollbar:hover {
+  scrollbar-color: oklch(1 0 0 / 0.15) transparent;
+}
+.sidebar-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.sidebar-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 9999px;
+  transition: background-color 0.2s ease;
+}
+.sidebar-scrollbar:hover::-webkit-scrollbar-thumb {
+  background-color: oklch(1 0 0 / 0.2);
+}
+.sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: oklch(1 0 0 / 0.35);
+}
+
+/* Smooth scrollbar for general use */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(0.5 0 0 / 0.2) transparent;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-border/50 rounded-full;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  @apply bg-muted-foreground/40;
+}
+
+/* GDOT civic surface treatment */
+.gradient-hero {
+  background:
+    radial-gradient(circle at 12% 18%, color-mix(in oklch, #009f94 24%, transparent), transparent 28%),
+    radial-gradient(circle at 88% 8%, color-mix(in oklch, #f0b31d 30%, transparent), transparent 26%),
+    linear-gradient(135deg, #ffffff 0%, color-mix(in oklch, #045594 7%, #ffffff) 48%, color-mix(in oklch, #009f94 12%, #ffffff) 100%);
+}
+
+/* Grid pattern overlay */
+.grid-pattern {
+  background-image: 
+    linear-gradient(to right, oklch(0.5 0.02 240 / 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(0.5 0.02 240 / 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Journey progress bar */
+.journey-progress {
+  @apply relative h-2 bg-muted rounded-full overflow-hidden;
+}
+.journey-progress-fill {
+  @apply absolute inset-y-0 left-0 rounded-full transition-all duration-500;
+  background: linear-gradient(90deg, var(--chart-1), var(--chart-2), var(--chart-3));
+}
+
+/* Print styles for submission confirmation document */
+@media print {
+  body {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    background: white !important;
+  }
+  
+  .print\:hidden {
+    display: none !important;
+  }
+  
+  .print\:p-8 {
+    padding: 2rem !important;
+  }
+  
+  .print\:py-0 {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  
+  .print\:px-0 {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  
+  .print\:mb-6 {
+    margin-bottom: 1.5rem !important;
+  }
+  
+  .print\:space-y-6 > * + * {
+    margin-top: 1.5rem !important;
+  }
+  
+  .print\:mt-8 {
+    margin-top: 2rem !important;
+  }
+  
+  .print\:text-xl {
+    font-size: 1.25rem !important;
+  }
+  
+  .print\:block {
+    display: block !important;
+  }
+  
+  /* Ensure proper page breaks */
+  .space-y-8 > div {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  
+  /* Clean card styles for print */
+  [class*='Card'] {
+    box-shadow: none !important;
+    border: 1px solid #e5e5e5 !important;
+  }
+  
+  /* Make badges visible in print */
+  [class*='Badge'] {
+    background-color: #e5f0ff !important;
+    color: #0066cc !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  
+  /* Ensure separators show */
+  [class*='Separator'] {
+    background-color: #e5e5e5 !important;
+  }
+}
