@@ -1,9 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AssesmentSynopsisService } from "../services/assesment-synopsis-service";
 import type { AssesmentSynopsis } from "../models/assesment-synopsis-model";
-import type { IOperationOptions } from '../../../app-gen-sdk/data/common/types';
+import type { IOperationOptions } from '../../lib/sharepoint-types';
 
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SHAREPOINT_ID_REGEX = /^\d+$/;
 
 /**
  * Retrieve all AssesmentSynopsis records with optional filtering and sorting.
@@ -26,7 +26,7 @@ export function useAssesmentSynopsis(id: string) {
   return useQuery({
     queryKey: ["assesmentSynopsis", id],
     queryFn: () => AssesmentSynopsisService.get(id),
-    enabled: !!id && UUID_REGEX.test(id),
+    enabled: !!id && SHAREPOINT_ID_REGEX.test(id),
   });
 }
 

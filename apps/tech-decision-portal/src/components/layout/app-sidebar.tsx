@@ -15,7 +15,6 @@ import { useUserContext, roleLabels } from '@/lib/user-context';
 import {
   Home,
   FileEdit,
-  BookOpen,
   Settings,
   Layers,
   Users,
@@ -33,9 +32,9 @@ interface NavItem {
 }
 
 const mainNavItems: NavItem[] = [
-  { title: 'Dashboard', href: '/', icon: Home },
-  { title: 'New Submission', href: '/submit', icon: FileEdit },
-  { title: 'Blueprint Documents', href: '/blueprint-knowledge-administration', icon: BookOpen },
+  { title: 'Home', href: '/', icon: Home },
+  { title: 'View Previous Ideas', href: '/submit', icon: FileEdit },
+  { title: 'Submit New Idea', href: '/submit-new-idea', icon: FileEdit },
   { title: 'Team Directory', href: '/team', icon: Users },
   { title: 'Settings', href: '/settings', icon: Settings },
 ];

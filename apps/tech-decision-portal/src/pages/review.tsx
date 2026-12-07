@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
-import { useDecisionFrameworkQuestionsList, useUpdateDecisionFrameworkQuestions } from '@/generated/hooks';
+import { useUpdateDecisionFrameworkQuestions } from '@/generated/hooks';
+import { useLiveDecisionFrameworkQuestions } from '@/hooks/use-live-decision-framework-questions';
 import type { DecisionFrameworkQuestions } from '@/generated/models';
 import { ArrowLeft, BarChart3, CheckCircle2, Clock, Eye, FileText, Search, ShieldAlert, TrendingUp, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
@@ -49,7 +50,7 @@ const hasMeaningfulAnswer = (value: unknown): boolean => {
 };
 
 const getStatus = (record: GovernanceRecord): StatusKey => {
-  const submittedSignals = [record.title, record.modified, record.whatIsTheTransportationProblemYouAreTryingToSolve, record.describeTheProposedTechnologySolutionToTheStatedProblem];
+  const submittedSignals = [record.title, record.field213WhatIsTheTransportationProblemYouAreTryingToSolve, record.field717DescribeTheProposedTechnologySolutionToTheStatedProblem];
   const answeredCount = getAnsweredCount(record);
   if (includesAny(record, ['rejected', 'do not proceed', 'not approved'])) return 'Rejected';
   if (includesAny(record, ['approved', 'funding secured', 'complete'])) return 'Approved';
@@ -58,9 +59,9 @@ const getStatus = (record: GovernanceRecord): StatusKey => {
 };
 
 const getRisk = (record: GovernanceRecord): RiskKey => {
-  const riskRegister = getAnswer(record, 'developARiskAndMitigationRegisterForThisTechnologySolutionBasedOnTheFindingsFrom31To321');
-  const legalRisk = getAnswer(record, 'ifYesHaveAnyRisksBeenIdentified');
-  const cyberPlan = getAnswer(record, 'field54310f1IfNoIsThereAPlanToExpandCybersecurityToProtectTheData');
+  const riskRegister = getAnswer(record, 'field78328DevelopARiskAndMitigationRegisterForThisTechnologySolutionBasedOnTheFindingsFrom31To327');
+  const legalRisk = getAnswer(record, 'field3736aIfYesWhatRisksHaveBeenIdentified');
+  const cyberPlan = getAnswer(record, 'field49311aIfNoIsThereAPlanToExpandCybersecurityForThisDeploymentScore');
   const combined = `${riskRegister} ${legalRisk} ${cyberPlan}`.toLowerCase();
   if (combined.includes('high') || combined.includes('critical') || combined.includes('major') || combined.includes('severe')) return 'High';
   if (combined.includes('low') || combined.includes('minor') || combined.includes('minimal')) return 'Low';
@@ -69,17 +70,17 @@ const getRisk = (record: GovernanceRecord): RiskKey => {
 };
 
 const getPriority = (record: GovernanceRecord): PriorityKey => {
-  const funding = getAnswer(record, 'isFundingSecuredForThisTechnologySolutionOrIsAdditionalFundingNeeded').toLowerCase();
-  const goals = getAnswer(record, 'whichOfGDOTsGoalsDoesThisSolutionAlignWith').toLowerCase();
-  const benefits = getAnswer(record, 'whatTypesOfBenefitsWouldThisTechnologyProvide').toLowerCase();
+  const funding = getAnswer(record, 'field1118cDoYouAlreadyHaveAFundingSourceIdentified').toLowerCase();
+  const goals = getAnswer(record, 'field50312WhichOfGDOTsGoalsDoesThisSolutionAlignWithScore').toLowerCase();
+  const benefits = getAnswer(record, 'field1923WhatTypesOfBenefitsWouldThisTechnologyProvide').toLowerCase();
   if (funding.includes('secured') || goals.includes('safety') || benefits.includes('safety') || benefits.includes('compliance')) return 'High';
   if (funding.includes('unknown') || funding.includes('future') || benefits.includes('minor')) return 'Low';
   return 'Medium';
 };
 
 const getCategory = (record: GovernanceRecord): string => {
-  const classification = getAnswer(record, 'isTheSolutionClassifiedAsATransportationTechnologyOrABusinessTechnology');
-  const components = getAnswer(record, 'whichTechnologyComponentsDoesTheTechnologySolutionInclude') || getAnswer(record, 'step3WhichTechnologyComponentsDoesThisSolutionInclude');
+  const classification = getAnswer(record, 'field13110IsTheSolutionClassifiedAsTransportationTechnologyOrBusinessTechnology');
+  const components = getAnswer(record, 'field1722WhichTechnologyComponentsDoesTheTechnologySolutionInclude');
   if (classification) return classification;
   if (components) return components.split(/[;,]/)[0]?.trim() || 'Technology';
   if (includesAny(record, ['ai', 'copilot', 'machine learning'])) return 'AI Components';
@@ -89,7 +90,7 @@ const getCategory = (record: GovernanceRecord): string => {
   return 'Technology';
 };
 
-const getTitle = (record: GovernanceRecord): string => record.title || record.whatIsTheTechnologySolutions || record.describeTheProposedTechnologySolutionToTheStatedProblem || `Assessment ${record.id}`;
+const getTitle = (record: GovernanceRecord): string => record.title || record.field717DescribeTheProposedTechnologySolutionToTheStatedProblem || `Assessment ${record.id}`;
 
 const getAnsweredCount = (record: GovernanceRecord): number => Object.entries(record).filter(([key, value]: [string, unknown]) => !['id', 'modified', 'emailID'].includes(key) && hasMeaningfulAnswer(value)).length;
 
@@ -118,7 +119,7 @@ export default function ReviewPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusKey | 'All'>('All');
   const [selectedRecord, setSelectedRecord] = useState<GovernanceRecord | null>(null);
-  const { data: records = [], isLoading } = useDecisionFrameworkQuestionsList();
+  const { data: records = [], isLoading, isFetching, isError, error } = useLiveDecisionFrameworkQuestions();
   const updateQuestionaire = useUpdateDecisionFrameworkQuestions();
 
   const handleGovernanceDecision = (record: GovernanceRecord, decision: 'Approved' | 'Rejected'): void => {
@@ -163,20 +164,30 @@ export default function ReviewPage() {
   const upcomingApprovals = records.filter((record: GovernanceRecord) => getStatus(record) === 'In Review' || getPriority(record) === 'High').slice(0, 5);
 
   const kpis = [
-    { label: 'Total assessments', value: records.length.toString(), icon: FileText, detail: 'Live records loaded' },
-    { label: 'Pending actions', value: actionQueue.toString(), icon: Clock, detail: 'Draft, review, or high risk' },
-    { label: 'Approval signal', value: `${completionRate}%`, icon: TrendingUp, detail: `${approvedCount} with approval signals` },
-    { label: 'Completeness', value: averageAnswered.toString(), icon: BarChart3, detail: 'Avg answered fields' },
+    { label: 'Total assessments', value: isLoading ? '—' : records.length.toString(), icon: FileText, detail: 'Live records loaded' },
+    { label: 'Pending actions', value: isLoading ? '—' : actionQueue.toString(), icon: Clock, detail: 'Draft, review, or high risk' },
+    { label: 'Approval signal', value: isLoading ? '—' : `${completionRate}%`, icon: TrendingUp, detail: `${approvedCount} with approval signals` },
+    { label: 'Completeness', value: isLoading ? '—' : averageAnswered.toString(), icon: BarChart3, detail: 'Avg answered fields' },
   ];
 
   return (
     <div className="space-y-6 p-6 lg:p-8">
+      {isLoading || isFetching ? (
+        <p className="text-sm text-muted-foreground" role="status">
+          {isLoading ? 'Loading live SharePoint assessments...' : 'Refreshing SharePoint data...'}
+        </p>
+      ) : null}
+      {isError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error instanceof Error ? error.message : 'Unable to load SharePoint assessments.'}
+        </p>
+      ) : null}
       <section className="overflow-hidden rounded-2xl bg-primary text-primary-foreground shadow-xl">
         <div className="grid gap-6 p-6 lg:grid-cols-[1.5fr_1fr] lg:p-8">
           <div className="space-y-5">
             <Button variant="secondary" onClick={() => navigate('/')} className="w-fit">
               <ArrowLeft className="mr-2 size-4" />
-              Back to Dashboard
+              Back to Home
             </Button>
             <div>
               <h1 className="text-3xl font-bold">Governance & Executive Oversight</h1>
@@ -386,8 +397,8 @@ export default function ReviewPage() {
                         <h3 className="truncate font-semibold">{getTitle(record)}</h3>
                         <Badge variant={statusBadgeVariant(status)}>{status}</Badge>
                       </div>
-                      <p className="text-sm text-muted-foreground">{getText(record.whatIsTheTransportationProblemYouAreTryingToSolve) || 'No problem statement provided'}</p>
-                      <p className="text-xs text-muted-foreground">Modified {getText(record.modified) || 'date unavailable'} • {getAnsweredCount(record)} answered</p>
+                      <p className="text-sm text-muted-foreground">{getText(record.field213WhatIsTheTransportationProblemYouAreTryingToSolve) || 'No problem statement provided'}</p>
+                      <p className="text-xs text-muted-foreground">{getAnsweredCount(record)} answered</p>
                     </div>
                     <p className="text-sm text-muted-foreground">{getCategory(record)}</p>
                     <p className="text-sm text-muted-foreground">Risk {getRisk(record)} • Priority {getPriority(record)}</p>

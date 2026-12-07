@@ -1,39 +1,32 @@
-import { getClient } from '../../../app-gen-sdk/data';
 import type { BlueprintQuestions } from '../models/blueprint-questions-model';
-import type { IOperationOptions } from '../../../app-gen-sdk/data/common/types';
-
-const DATA_SOURCE_NAME = 'BlueprintQuestions';
+import type { IOperationOptions } from '../../lib/sharepoint-types';
+import { getBlueprintQuestion, getBlueprintQuestions } from '../../services/questionService';
 
 export class BlueprintQuestionsService {
   static async create(record: Omit<BlueprintQuestions, 'id'>): Promise<BlueprintQuestions> {
-    const result = await getClient().createRecordAsync(DATA_SOURCE_NAME, record);
-    if (!result.success) throw result.error;
-    return result.data as BlueprintQuestions;
+    void record;
+    throw new Error('Create is not enabled for blueprintquestions.');
   }
 
   static async update(
     id: string,
     changedFields: Partial<Omit<BlueprintQuestions, 'id'>>
   ): Promise<BlueprintQuestions> {
-    const result = await getClient().updateRecordAsync(DATA_SOURCE_NAME, id, changedFields);
-    if (!result.success) throw result.error;
-    return result.data as BlueprintQuestions;
+    void id;
+    void changedFields;
+    throw new Error('Update is not enabled for blueprintquestions.');
   }
 
   static async delete(id: string): Promise<void> {
-    const result = await getClient().deleteRecordAsync(DATA_SOURCE_NAME, id);
-    if (!result.success) throw result.error;
+    void id;
+    throw new Error('Delete is not enabled for blueprintquestions.');
   }
 
   static async get(id: string): Promise<BlueprintQuestions> {
-    const result = await getClient().retrieveRecordAsync(DATA_SOURCE_NAME, id);
-    if (!result.success) throw result.error;
-    return result.data as BlueprintQuestions;
+    return getBlueprintQuestion(id);
   }
 
   static async getAll(options?: IOperationOptions): Promise<BlueprintQuestions[]> {
-    const result = await getClient().retrieveMultipleRecordsAsync(DATA_SOURCE_NAME, options);
-    if (!result.success) throw result.error;
-    return result.data as BlueprintQuestions[];
+    return getBlueprintQuestions(options);
   }
 }

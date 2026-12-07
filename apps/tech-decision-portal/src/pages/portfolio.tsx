@@ -2,7 +2,8 @@ import { motion } from 'motion/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { useDecisionFrameworkQuestionsList } from '@/generated/hooks';
+import { useLiveDecisionFrameworkQuestions } from '@/hooks/use-live-decision-framework-questions';
+import { countAssessmentAnswers, getAssessmentAnswer, getAssessmentTitle, getRecordedDecision, splitAssessmentAnswers } from '@/lib/assessment-analytics';
 import {
   PieChart,
   Pie,
@@ -23,98 +24,70 @@ import {
   Layers,
   CheckCircle2,
   Clock,
-  AlertTriangle,
-  Calendar,
+  LoaderCircle,
 } from 'lucide-react';
 import type { DecisionFrameworkQuestions } from '@/generated/models';
 
 type PortfolioSubmission = {
   id: number;
-  submissiontitle: string;
-  submitterName: string;
-  submissiondate: string;
-  budgetneeded: number;
-  totalbenefits: number;
-  strategicGoal: string;
-  status: { statusname: string };
-};
-
-const getValue = (record: DecisionFrameworkQuestions, ...keys: Array<keyof DecisionFrameworkQuestions>): string => {
-  for (const key of keys) {
-    const value = record[key];
-    if (typeof value === 'string' && value.trim().length > 0) return value.trim();
-  }
-  return '';
-};
-
-const parseBudgetValue = (value: string): number => {
-  if (!value) return 0;
-  const normalized = value.toLowerCase();
-  if (normalized.includes('more than $2 million')) return 2500000;
-  if (normalized.includes('$2 million or less')) return 2000000;
-  if (normalized.includes('more than $100,000')) return 150000;
-  if (normalized.includes('$100,000 or less')) return 100000;
-  const parsed = Number(value.replace(/[^0-9.]/g, ''));
-  return Number.isFinite(parsed) ? parsed : 0;
+  title: string;
+  strategicGoals: string;
+  deployment: string;
+  upfrontCostRange: string;
+  annualMaintenanceRange: string;
+  benefits: string[];
+  decision: string;
 };
 
 const mapDecisionRecordToPortfolioSubmission = (record: DecisionFrameworkQuestions): PortfolioSubmission => {
-  const capitalCost = getValue(record, 'field2125WhatIsTheEstimatedUpfrontCapitalCostRangeForThisTechnology');
-  const operationsCost = getValue(record, 'field2226WhatIsTheEstimatedAnnualOperationsAndMaintenanceCostRangeForThisTechnology');
-  const benefits = getValue(record, 'field1923WhatTypesOfBenefitsWouldThisTechnologyProvide', 'whatTypesOfBenefitsWouldThisTechnologyProvide');
-  const strategicGoal = getValue(record, 'field50312WhichOfGDOTsGoalsDoesThisSolutionAlignWithScore', 'whichOfGDOTsGoalsDoesThisSolutionAlignWith');
   return {
     id: record.id,
-    submissiontitle: record.title || getValue(record, 'field717DescribeTheProposedTechnologySolutionToTheStatedProblem', 'describeTheProposedTechnologySolutionToTheStatedProblem') || `Decision Framework Record #${record.id}`,
-    submitterName: getValue(record, 'emailID') || 'GDOT user',
-    submissiondate: record.modified || new Date().toISOString(),
-    budgetneeded: parseBudgetValue(capitalCost) + parseBudgetValue(operationsCost),
-    totalbenefits: benefits ? benefits.split(/;|,/).filter((item: string) => item.trim().length > 0).length * 250000 : 0,
-    strategicGoal: strategicGoal || 'Unassigned',
-    status: { statusname: 'Submitted' },
+    title: getAssessmentTitle(record),
+    strategicGoals: getAssessmentAnswer(record, 'field50312WhichOfGDOTsGoalsDoesThisSolutionAlignWithScore'),
+    deployment: getAssessmentAnswer(record, 'field1421IsThisTechnologySolutionEnvisionedAsAPilotOrAFullDeployment'),
+    upfrontCostRange: getAssessmentAnswer(record, 'field2125WhatIsTheEstimatedUpfrontCapitalCostRangeForThisTechnology'),
+    annualMaintenanceRange: getAssessmentAnswer(record, 'field2226WhatIsTheEstimatedAnnualOperationsAndMaintenanceCostRangeForThisTechnology'),
+    benefits: splitAssessmentAnswers(getAssessmentAnswer(record, 'field1923WhatTypesOfBenefitsWouldThisTechnologyProvide')),
+    decision: getRecordedDecision(record),
   };
 };
 
-const COLORS = ['#0ea5e9', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6'];
+const STATUS_COLORS: Record<string, string> = {
+  Unreviewed: '#0ea5e9',
+  'In Review': '#f59e0b',
+  Approved: '#22c55e',
+  Rejected: '#ef4444',
+  Draft: '#8b5cf6',
+};
+
+const getChartAnswerLabels = (value: string): string => splitAssessmentAnswers(value)
+  .map((answer) => {
+    const deployment = answer.match(/^(Pilot|Full Deployment)\b/i)?.[1];
+    if (deployment) return deployment;
+    const option = answer.split(/\s[-–—]\s/, 1)[0].trim();
+    return option.length > 38 ? `${option.slice(0, 35).trimEnd()}...` : option;
+  })
+  .join('; ');
 
 export default function PortfolioPage() {
-  const { data: formRecords = [] } = useDecisionFrameworkQuestionsList({ orderBy: ['id desc'] });
+  const { data: formRecords = [], isLoading, isFetching, isError, error } = useLiveDecisionFrameworkQuestions();
   const submissions = formRecords.map((record: DecisionFrameworkQuestions) => mapDecisionRecordToPortfolioSubmission(record));
-
-  const totalBudget = submissions.reduce((acc: number, submission: PortfolioSubmission) => acc + (submission.budgetneeded || 0), 0);
-  const totalBenefits = submissions.reduce((acc: number, submission: PortfolioSubmission) => acc + (submission.totalbenefits || 0), 0);
-  const avgROI = totalBudget > 0 ? ((totalBenefits / totalBudget - 1) * 100) : 0;
-
-  const statusCounts = {
-    pending: 0,
-    progress: submissions.filter((submission: PortfolioSubmission) => submission.status.statusname.toLowerCase().includes('submitted')).length,
-    completed: 0,
-    rejected: 0,
-  };
-
-  const statusData = [
-    { name: 'Pending', value: statusCounts.pending, color: '#f59e0b' },
-    { name: 'In Progress', value: statusCounts.progress, color: '#0ea5e9' },
-    { name: 'Completed', value: statusCounts.completed, color: '#22c55e' },
-    { name: 'Rejected', value: statusCounts.rejected, color: '#ef4444' },
-  ].filter((item: { name: string; value: number; color: string }) => item.value > 0);
-
-  const strategicGoals = Array.from(new Set(submissions.map((submission: PortfolioSubmission) => submission.strategicGoal || 'Unassigned')));
-  const budgetByGoal = strategicGoals.map((goalName: string) => ({
-    name: goalName.substring(0, 15) + (goalName.length > 15 ? '...' : ''),
-    budget: submissions
-      .filter((submission: PortfolioSubmission) => submission.strategicGoal === goalName)
-      .reduce((acc: number, submission: PortfolioSubmission) => acc + (submission.budgetneeded || 0), 0) / 1000,
-    benefits: submissions
-      .filter((submission: PortfolioSubmission) => submission.strategicGoal === goalName)
-      .reduce((acc: number, submission: PortfolioSubmission) => acc + (submission.totalbenefits || 0), 0) / 1000,
-  }));
-
-  const phaseDistribution = [
-    { name: 'Plan', count: statusCounts.pending, budget: totalBudget * 0.3 / 1000000 },
-    { name: 'Pilot', count: statusCounts.progress, budget: totalBudget * 0.4 / 1000000 },
-    { name: 'Implement', count: statusCounts.completed, budget: totalBudget * 0.3 / 1000000 },
-  ];
+  const totalInitiatives = submissions.length;
+  const upfrontCostCount = submissions.filter((submission) => submission.upfrontCostRange).length;
+  const maintenanceCount = submissions.filter((submission) => submission.annualMaintenanceRange).length;
+  const benefitsCount = submissions.filter((submission) => submission.benefits.length > 0).length;
+  const statusData = countAssessmentAnswers(formRecords, getRecordedDecision)
+    .map((item) => ({ name: item.label, value: item.value, color: STATUS_COLORS[item.label] ?? '#64748b' }));
+  const initiativesByGoal = countAssessmentAnswers(
+    formRecords,
+    (record) => getChartAnswerLabels(getAssessmentAnswer(record, 'field50312WhichOfGDOTsGoalsDoesThisSolutionAlignWithScore')),
+    true,
+  );
+  const deploymentDistribution = countAssessmentAnswers(
+    formRecords,
+    (record) => getChartAnswerLabels(getAssessmentAnswer(record, 'field1421IsThisTechnologySolutionEnvisionedAsAPilotOrAFullDeployment')),
+    true,
+  );
 
   return (
     <div className="p-6 lg:p-8 space-y-6">
@@ -125,6 +98,8 @@ export default function PortfolioPage() {
         </h1>
         <p className="text-muted-foreground">Executive summary of technology initiatives</p>
       </div>
+      {isLoading || isFetching ? <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="size-4 animate-spin" />{isLoading ? 'Loading live SharePoint assessments...' : 'Refreshing SharePoint data...'}</p> : null}
+      {isError ? <p role="alert" className="text-sm text-destructive">{error instanceof Error ? error.message : 'Unable to load SharePoint assessments.'}</p> : null}
 
       {/* Key Metrics */}
       <motion.div
@@ -136,8 +111,8 @@ export default function PortfolioPage() {
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Total Portfolio Budget</p>
-                <p className="text-3xl font-bold mt-1">${(totalBudget / 1000000).toFixed(1)}M</p>
+                <p className="text-sm text-muted-foreground">Upfront Cost Responses</p>
+                <p className="text-3xl font-bold mt-1">{isLoading ? '—' : `${upfrontCostCount} / ${totalInitiatives}`}</p>
               </div>
               <div className="size-12 rounded-xl bg-chart-1/10 flex items-center justify-center">
                 <DollarSign className="size-6 text-chart-1" />
@@ -150,8 +125,8 @@ export default function PortfolioPage() {
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Projected Benefits</p>
-                <p className="text-3xl font-bold mt-1 text-chart-3">${(totalBenefits / 1000000).toFixed(1)}M</p>
+                <p className="text-sm text-muted-foreground">Annual O&amp;M Responses</p>
+                <p className="text-3xl font-bold mt-1 text-chart-3">{isLoading ? '—' : `${maintenanceCount} / ${totalInitiatives}`}</p>
               </div>
               <div className="size-12 rounded-xl bg-chart-3/10 flex items-center justify-center">
                 <TrendingUp className="size-6 text-chart-3" />
@@ -164,8 +139,8 @@ export default function PortfolioPage() {
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Average ROI</p>
-                <p className="text-3xl font-bold mt-1">{avgROI.toFixed(0)}%</p>
+                <p className="text-sm text-muted-foreground">Benefits Recorded</p>
+                <p className="text-3xl font-bold mt-1">{isLoading ? '—' : `${benefitsCount} / ${totalInitiatives}`}</p>
               </div>
               <div className="size-12 rounded-xl bg-chart-2/10 flex items-center justify-center">
                 <Target className="size-6 text-chart-2" />
@@ -179,7 +154,7 @@ export default function PortfolioPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Total Initiatives</p>
-                <p className="text-3xl font-bold mt-1">{submissions.length}</p>
+                <p className="text-3xl font-bold mt-1">{isLoading ? '—' : totalInitiatives}</p>
               </div>
               <div className="size-12 rounded-xl bg-chart-4/10 flex items-center justify-center">
                 <Layers className="size-6 text-chart-4" />
@@ -248,20 +223,18 @@ export default function PortfolioPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Target className="size-5 text-primary" />
-                Budget by Strategic Goal
+                Initiatives by Strategic Goal
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="h-[280px]">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={budgetByGoal} layout="vertical">
+                  <BarChart data={initiativesByGoal} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                    <XAxis type="number" tickFormatter={(v) => `$${v}K`} />
-                    <YAxis type="category" dataKey="name" width={100} tick={{ fontSize: 12 }} />
-                    <Tooltip formatter={(v: number) => [`$${v.toFixed(0)}K`, '']} />
-                    <Legend />
-                    <Bar dataKey="budget" name="Budget" fill="#0ea5e9" radius={[0, 4, 4, 0]} />
-                    <Bar dataKey="benefits" name="Benefits" fill="#22c55e" radius={[0, 4, 4, 0]} />
+                    <XAxis type="number" allowDecimals={false} />
+                    <YAxis type="category" dataKey="label" width={150} tick={{ fontSize: 12 }} />
+                    <Tooltip />
+                    <Bar dataKey="value" name="Initiatives" fill="#0ea5e9" radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -270,7 +243,7 @@ export default function PortfolioPage() {
         </motion.div>
       </div>
 
-      {/* Phase Summary */}
+      {/* Deployment Distribution */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -279,29 +252,24 @@ export default function PortfolioPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Calendar className="size-5 text-primary" />
-              Phase Distribution
+                Deployment Distribution
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {phaseDistribution.map((phase, idx) => (
+              {deploymentDistribution.map((deployment) => (
                 <div
-                  key={phase.name}
-                  className={`p-5 rounded-xl phase-indicator phase-${phase.name.toLowerCase()}`}
+                  key={deployment.label}
+                  className="rounded-xl border bg-card p-5 text-card-foreground"
                 >
                   <div className="flex items-center justify-between mb-4">
-                    <h4 className="font-semibold text-lg">{phase.name} Phase</h4>
-                    <Badge variant="outline">{phase.count} initiatives</Badge>
+                    <h4 className="font-semibold text-lg">{deployment.label}</h4>
+                    <Badge variant="outline">{deployment.value} initiatives</Badge>
                   </div>
                   <div className="space-y-3">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Budget Allocation</span>
-                      <span className="font-medium">${phase.budget.toFixed(1)}M</span>
-                    </div>
-                    <Progress value={submissions.length > 0 ? (phase.count / submissions.length) * 100 : 0} className="h-2" />
+                    <Progress value={totalInitiatives > 0 ? (deployment.value / totalInitiatives) * 100 : 0} className="h-2" />
                     <p className="text-xs text-muted-foreground">
-                      {submissions.length > 0 ? ((phase.count / submissions.length) * 100).toFixed(0) : '0'}% of portfolio
+                      {totalInitiatives > 0 ? ((deployment.value / totalInitiatives) * 100).toFixed(0) : '0'}% of portfolio
                     </p>
                   </div>
                 </div>
@@ -336,30 +304,24 @@ export default function PortfolioPage() {
                       <Layers className="size-5 text-primary" />
                     </div>
                     <div>
-                      <p className="font-medium">{submission.submissiontitle}</p>
+                      <p className="font-medium">{submission.title}</p>
                       <p className="text-sm text-muted-foreground">
-                        {submission.submitterName} • {new Date(submission.submissiondate).toLocaleDateString()}
+                        {submission.strategicGoals || 'No strategic goal provided'} • {submission.deployment || 'No deployment type provided'}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <p className="font-medium">
-                        {submission.budgetneeded ? `$${(submission.budgetneeded / 1000).toFixed(0)}K` : '—'}
-                      </p>
-                      <p className="text-sm text-chart-3">
-                        {submission.totalbenefits ? `+$${(submission.totalbenefits / 1000).toFixed(0)}K` : ''}
-                      </p>
+                      <p className="font-medium">Upfront: {submission.upfrontCostRange || 'Not provided'}</p>
+                      <p className="text-sm text-muted-foreground">O&amp;M: {submission.annualMaintenanceRange || 'Not provided'}</p>
+                      <p className="text-sm text-chart-3">Benefits: {submission.benefits.join(', ') || 'Not provided'}</p>
                     </div>
                     <Badge
                       variant="outline"
                       className={`
-                        ${submission.status?.statusname?.toLowerCase().includes('approved') ? 'status-badge-approved' : ''}
-                        ${submission.status?.statusname?.toLowerCase().includes('progress') ? 'status-badge-progress' : ''}
-                        ${submission.status?.statusname?.toLowerCase().includes('pending') ? 'status-badge-pending' : ''}
                       `}
                     >
-                      {submission.status?.statusname || 'Pending'}
+                      {submission.decision}
                     </Badge>
                   </div>
                 </div>

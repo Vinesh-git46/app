@@ -12,8 +12,8 @@ import {
   Loader2,
 } from 'lucide-react';
 
-// Microsoft 365 Chat/Copilot URL
-const COPILOT_EMBED_URL = 'https://m365.cloud.microsoft/chat/?titleId=T_f9e8c318-da13-bb14-576c-9228248a346c';
+// Copilot Studio agent embed URL
+const COPILOT_EMBED_URL = 'https://copilot.cloud.microsoft/chat/agent/T_f9e8c318-da13-bb14-576c-9228248a346c.7dce23a1-7c08-4e1d-83cb-aa7918585050';
 
 interface CopilotPanelProps {
   isOpen: boolean;

@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
-import { ChevronLeft, ChevronRight, Download, FileText, RefreshCw, Save } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { ChevronLeft, ChevronRight, Download, FileText, LoaderCircle, RefreshCw, Save } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useUser } from '@/hooks/use-user';
-import { useBlueprintQuestionsList, useCreateDecisionFrameworkQuestions, useDecisionFrameworkQuestionsList, useUpdateDecisionFrameworkQuestions } from '@/generated/hooks';
+import { useBlueprintQuestionsList, useDecisionFrameworkQuestionsList } from '@/generated/hooks';
 import type { BlueprintQuestions, DecisionFrameworkQuestions } from '@/generated/models';
 import { saveSubmissionAnswersToSharePoint, type SharePointSubmissionAnswersInput } from '@/lib/sharepoint-submission-save';
 import { cn } from '@/lib/utils';
@@ -219,20 +220,22 @@ const getStorageKey = (email: string): string => `decision-framework-questionnai
 
 export default function SubmitPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { data: user } = useUser();
   const { data: records = [], isLoading, isFetching, refetch } = useDecisionFrameworkQuestionsList({ orderBy: ['id desc'] });
   const { data: blueprintQuestionRecords = [], isLoading: isQuestionBankLoading } = useBlueprintQuestionsList({ orderBy: ['questionID asc'] });
-  const updateDecisionFrameworkQuestions = useUpdateDecisionFrameworkQuestions();
-  const createDecisionFrameworkQuestions = useCreateDecisionFrameworkQuestions();
   const [formData, setFormData] = useState<FormData>(emptyFormData);
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
   const [selectedRecordId, setSelectedRecordId] = useState('none');
   const [skipLatestAutoLoad, setSkipLatestAutoLoad] = useState(false);
+  const [isNewSubmission, setIsNewSubmission] = useState(false);
   const [createdItemId, setCreatedItemId] = useState<string | undefined>();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submissionSaveInProgress = useRef(false);
   const userEmail = user?.userPrincipalName ?? '';
   const isReview = activeSectionIndex === sections.length;
+  const localItemIdKey = `${getStorageKey(userEmail)}-sharepoint-item-id`;
 
   const sortedRecords = useMemo(() => [...records].sort((first: DecisionFrameworkQuestions, second: DecisionFrameworkQuestions) => {
     return Number(second.id ?? 0) - Number(first.id ?? 0);
@@ -246,9 +249,11 @@ export default function SubmitPage() {
   const currentQuestions = useMemo(() => currentSection ? questions.filter((question: Question) => question.number >= currentSection.start && question.number <= currentSection.end) : [], [currentSection]);
   const progressValue = Math.round((answeredCount / questions.length) * 100);
 
-  const saveLocalDraft = (nextData: FormData = formData): void => {
+  const saveLocalDraft = useCallback((nextData: FormData = formData, itemId: string | undefined = createdItemId): void => {
     localStorage.setItem(getStorageKey(userEmail), JSON.stringify(nextData));
-  };
+    if (itemId) localStorage.setItem(localItemIdKey, itemId);
+    else localStorage.removeItem(localItemIdKey);
+  }, [createdItemId, formData, localItemIdKey, userEmail]);
 
   const getRawSharePointFieldName = (question: Question): string | undefined => {
     if (question.name === 'title') return 'Title';
@@ -284,15 +289,44 @@ export default function SubmitPage() {
   }, { ...emptyFormData });
 
   useEffect(() => {
-    if (!latestRecord || selectedRecordId !== 'none' || skipLatestAutoLoad) return;
-    const nextData = mapRecordToFormData(latestRecord);
-    const latestRecordId = String(latestRecord.id);
+    if (isNewSubmission || !latestRecord || selectedRecordId !== 'none' || skipLatestAutoLoad) return;
+    const savedItemId = localStorage.getItem(localItemIdKey);
+    const savedRecord = savedItemId ? records.find((record) => String(record.id) === savedItemId) : undefined;
+    const recordToLoad = savedRecord ?? latestRecord;
+    const nextData = mapRecordToFormData(recordToLoad);
+    const latestRecordId = String(recordToLoad.id);
     setFormData(nextData);
     setCreatedItemId(latestRecordId);
     setSelectedRecordId(latestRecordId);
-    saveLocalDraft(nextData);
-    toast.success('Latest DecisionFrameworkQuestions record loaded.');
-  }, [latestRecord, selectedRecordId, skipLatestAutoLoad]);
+    saveLocalDraft(nextData, latestRecordId);
+    toast.success(savedRecord ? 'Your saved SharePoint draft was restored.' : 'Latest DecisionFrameworkQuestions record loaded.');
+  }, [isNewSubmission, latestRecord, localItemIdKey, records, saveLocalDraft, selectedRecordId, skipLatestAutoLoad, userEmail]);
+
+  useEffect(() => {
+    const shouldStartNewSubmission = sessionStorage.getItem('clearNewSubmission') === 'true';
+    if (!shouldStartNewSubmission) return;
+
+    setSkipLatestAutoLoad(true);
+    setIsNewSubmission(true);
+    setSelectedRecordId('none');
+    setCreatedItemId(undefined);
+
+    if (!latestRecord) {
+      setFormData(emptyFormData);
+      saveLocalDraft(emptyFormData, undefined);
+      return;
+    }
+
+    const populatedData = mapRecordToFormData(latestRecord);
+    const newSubmissionData = questions.reduce<FormData>((nextData, question) => {
+      nextData[question.name] = question.number >= 15 ? populatedData[question.name] ?? '' : '';
+      return nextData;
+    }, {});
+
+    setFormData(newSubmissionData);
+    saveLocalDraft(newSubmissionData, undefined);
+    sessionStorage.removeItem('clearNewSubmission');
+  }, [latestRecord, saveLocalDraft]);
 
   useEffect(() => {
     const handleSectionSelected = (event: Event): void => {
@@ -354,11 +388,13 @@ export default function SubmitPage() {
   };
 
   const handleSelectedRecordChange = (recordId: string): void => {
+    setIsNewSubmission(false);
     setSkipLatestAutoLoad(recordId === 'none');
     setSelectedRecordId(recordId);
     if (recordId === 'none') {
       setFormData(emptyFormData);
       setCreatedItemId(undefined);
+      saveLocalDraft(emptyFormData, undefined);
       return;
     }
     const selectedRecord = sortedRecords.find((record: DecisionFrameworkQuestions) => String(record.id) === recordId);
@@ -368,19 +404,26 @@ export default function SubmitPage() {
     }
     const nextData = mapRecordToFormData(selectedRecord);
     setFormData(nextData);
-    saveLocalDraft(nextData);
-    setCreatedItemId(String(selectedRecord.id));
+    const itemId = String(selectedRecord.id);
+    saveLocalDraft(nextData, itemId);
+    setCreatedItemId(itemId);
     toast.success('Saved answers loaded.');
   };
 
 
   const handleClearSelectedRecord = (): void => {
     setSkipLatestAutoLoad(true);
+    setIsNewSubmission(true);
     setSelectedRecordId('none');
     setCreatedItemId(undefined);
-    setFormData(emptyFormData);
-    saveLocalDraft(emptyFormData);
-    toast.info('Selected record cleared.');
+    const populatedData = latestRecord ? mapRecordToFormData(latestRecord) : { ...emptyFormData };
+    const newSubmissionData = questions.reduce<FormData>((nextData, question) => {
+      nextData[question.name] = question.number >= 15 ? populatedData[question.name] ?? '' : '';
+      return nextData;
+    }, {});
+    setFormData(newSubmissionData);
+    saveLocalDraft(newSubmissionData, undefined);
+    toast.info('New submission started. Request answers are manual; remaining answers are loaded from SharePoint.');
   };
 
 
@@ -398,10 +441,21 @@ export default function SubmitPage() {
         return;
       }
       const nextData = mapRecordToFormData(latestRecord);
+      if (isNewSubmission) {
+        setFormData((current: FormData) => questions.reduce<FormData>((merged, question) => {
+          merged[question.name] = question.number <= 14
+            ? current[question.name]
+            : nextData[question.name];
+          return merged;
+        }, {}));
+        toast.success('SharePoint answers refreshed. Request answers were preserved.');
+        return;
+      }
       setFormData(nextData);
-      saveLocalDraft(nextData);
-      setCreatedItemId(String(latestRecord.id));
-      setSelectedRecordId(String(latestRecord.id));
+      const itemId = String(latestRecord.id);
+      saveLocalDraft(nextData, itemId);
+      setCreatedItemId(itemId);
+      setSelectedRecordId(itemId);
       toast.success('Latest saved answers loaded.');
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Could not refresh records.');
@@ -415,8 +469,14 @@ export default function SubmitPage() {
     return record;
   }, {});
 
+  const refreshSavedAssessments = async (): Promise<void> => {
+    await queryClient.invalidateQueries({ queryKey: ['decisionFrameworkQuestions-list'] });
+    await refetch();
+  };
+
   const createSubmitInput = (): SharePointSubmissionAnswersInput => ({
     submissionId: `decision-framework-${Date.now()}`,
+    existingItemId: createdItemId ?? (selectedRecordId === 'none' ? undefined : selectedRecordId),
     submittedAt: new Date().toISOString(),
     submitterName: user?.fullName || 'User',
     submitterEmail: userEmail,
@@ -428,51 +488,52 @@ export default function SubmitPage() {
   });
 
   const handleCreateSharePoint = async (): Promise<void> => {
+    if (submissionSaveInProgress.current) return;
     if (!userEmail) {
       toast.error('Could not create because your user email is unavailable.');
       return;
     }
 
+    submissionSaveInProgress.current = true;
     setIsSubmitting(true);
     try {
-      const createdRecord = await createDecisionFrameworkQuestions.mutateAsync(createSharePointFormData() as unknown as Omit<DecisionFrameworkQuestions, 'id'>);
-      await refetch();
-      const createdRecordId = String(createdRecord.id);
-      setCreatedItemId(createdRecordId);
-      setSelectedRecordId(createdRecordId);
+      const result = await saveSubmissionAnswersToSharePoint(createSubmitInput());
+      if (!result.itemId) throw new Error('SharePoint saved the assessment without returning an item ID.');
+      await refreshSavedAssessments();
+      setCreatedItemId(result.itemId);
+      setSelectedRecordId(result.itemId);
       setSkipLatestAutoLoad(true);
-      saveLocalDraft();
-      toast.success('Assessment created in SharePoint.');
+      saveLocalDraft(formData, result.itemId);
+      toast.success(result.operation === 'created' ? 'Assessment created in SharePoint.' : 'Assessment updated in SharePoint.');
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Could not create assessment in SharePoint.');
     } finally {
+      submissionSaveInProgress.current = false;
       setIsSubmitting(false);
     }
   };
 
   const handleUpdateSharePoint = async (): Promise<void> => {
+    if (submissionSaveInProgress.current) return;
     if (selectedRecordId === 'none') {
       toast.error('Select a saved SharePoint record before updating.');
       return;
     }
 
-    if (!userEmail) {
-      toast.error('Could not update because your user email is unavailable.');
-      return;
-    }
-
+    submissionSaveInProgress.current = true;
     setIsSubmitting(true);
     try {
-      await updateDecisionFrameworkQuestions.mutateAsync({
-        id: selectedRecordId,
-        changedFields: createSharePointFormData(),
-      });
-      await refetch();
-      saveLocalDraft();
+      const result = await saveSubmissionAnswersToSharePoint({ ...createSubmitInput(), existingItemId: selectedRecordId });
+      if (!result.itemId) throw new Error('SharePoint updated the assessment without returning an item ID.');
+      await refreshSavedAssessments();
+      setCreatedItemId(result.itemId);
+      setSelectedRecordId(result.itemId);
+      saveLocalDraft(formData, result.itemId);
       toast.success('Assessment updated in SharePoint.');
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Could not update assessment in SharePoint.');
     } finally {
+      submissionSaveInProgress.current = false;
       setIsSubmitting(false);
     }
   };
@@ -480,6 +541,45 @@ export default function SubmitPage() {
   const escapeHtml = (value: string): string => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   const handleDownloadReport = async (): Promise<void> => {
+    if (answeredCount === 0) {
+      toast.info('Load or enter answers before downloading the report.');
+      return;
+    }
+
+    try {
+      const response = await fetch('http://127.0.0.1:8000/api/reports/synopsis', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: formData.title?.trim() || 'GDOT Technology Assessment',
+          submission_id: selectedRecordId !== 'none' ? selectedRecordId : 'draft',
+          record: formData,
+          questionLabels: Object.fromEntries(questions.map((question: Question) => [question.name, question.label])),
+        }),
+      });
+      if (!response.ok) {
+        const detail = await response.json().catch(() => null);
+        throw new Error(detail?.detail || 'Could not generate the Synopsis Report.');
+      }
+      const blob = await response.blob();
+      const disposition = response.headers.get('Content-Disposition') ?? '';
+      const nameMatch = disposition.match(/filename="([^"]+)"/);
+      const fileName = nameMatch?.[1] || 'synopsis-report.docx';
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = fileName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      toast.success('Synopsis Report downloaded from the Word template.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not generate the Synopsis Report.');
+    }
+  };
+
+  const handleLegacyAssessmentReport = async (): Promise<void> => {
     if (answeredCount === 0) {
       toast.info('Load or enter answers before downloading the report.');
       return;
@@ -736,7 +836,7 @@ export default function SubmitPage() {
     };
     const chartImages = createReportChartImages();
     const kpiSections = `<section class="executive-dashboard"><div class="dashboard-heading"><p class="eyebrow">Executive KPI Dashboard</p><h2>Assessment Performance Snapshot</h2><p class="dashboard-summary">A professional summary of budget, portfolio alignment, and governance readiness indicators calculated from this submission.</p></div><div class="scorecard-grid"><article class="scorecard primary"><p class="scorecard-label">Total Budget</p><p class="scorecard-value">${formatCurrency(budgetNeeded)}</p><p class="scorecard-note">Capital plus annual operations estimate</p></article><article class="scorecard success"><p class="scorecard-label">Projected Benefits</p><p class="scorecard-value">${formatCurrency(projectedBenefits)}</p><p class="scorecard-note">${selectedBenefits.length} selected benefit area${selectedBenefits.length === 1 ? '' : 's'}</p></article><article class="scorecard accent"><p class="scorecard-label">Net Benefit</p><p class="scorecard-value">${formatCurrency(netBenefit)}</p><p class="scorecard-note">Projected value after requested budget</p></article><article class="scorecard neutral"><p class="scorecard-label">ROI</p><p class="scorecard-value">${roi === null ? 'N/A' : `${roi.toFixed(0)}%`}</p><p class="scorecard-note">Return based on submission inputs</p></article></div><div class="dashboard-grid"><article class="panel wide"><div class="panel-header"><div><h3>Budget & Value</h3><p>Financial indicators used for portfolio planning.</p></div><span class="pill">Lifecycle ${formatCurrency(lifecycleCost)}</span></div><table class="kpi"><tr><th>KPI</th><th>Value</th><th>Context</th></tr><tr><td>Total Budget</td><td>${formatCurrency(budgetNeeded)}</td><td>Capital plus annual operations estimate for this submission</td></tr><tr><td>Projected Benefits</td><td>${formatCurrency(projectedBenefits)}</td><td>${selectedBenefits.length} selected benefit area${selectedBenefits.length === 1 ? '' : 's'} at portfolio planning value</td></tr><tr><td>Net Benefit</td><td>${formatCurrency(netBenefit)}</td><td>Projected benefits minus requested budget</td></tr><tr><td>ROI</td><td>${roi === null ? 'Not available' : `${roi.toFixed(0)}%`}</td><td>Return based on this submission’s budget and benefits</td></tr><tr><td>Lifecycle Cost</td><td>${formatCurrency(lifecycleCost)}</td><td>Budget plus five years of annual operations estimate</td></tr></table><img class="chart-image" src="cid:budget-bar-chart" alt="Budget and benefit bar diagram" /></article><article class="panel"><div class="panel-header"><div><h3>Portfolio Fit</h3><p>How the initiative aligns with the transportation technology portfolio.</p></div></div><div class="mini-metrics"><div><span>Portfolio Phase</span><strong>${escapeHtml(deploymentType)}</strong></div><div><span>Technology Class</span><strong>${escapeHtml(technologyClass)}</strong></div><div><span>Strategic Goals</span><strong>${strategicGoals.length}</strong></div><div><span>SSTP/SWTP Priorities</span><strong>${gdotsPriorities.length}</strong></div></div></article><article class="panel"><div class="panel-header"><div><h3>Governance Readiness</h3><p>Coverage across key review controls.</p></div><span class="pill">${documentedReadiness}/5 documented</span></div><table class="kpi compact"><tr><th>KPI</th><th>Value</th></tr><tr><td>Readiness Coverage</td><td>${documentedReadiness}/5</td></tr><tr><td>Risk Register</td><td>${escapeHtml(riskRegisterStatus)}</td></tr><tr><td>Cybersecurity Measures</td><td>${escapeHtml(formData.field48311AreThereAlreadyCybersecurityMeasuresThatWouldProtectTheSystemsDataAndInfrastructureInvestmentsScore || 'Not specified')}</td></tr><tr><td>Performance Baseline</td><td>${escapeHtml(formData.field54316CanABaselineBeEstablishedToMeasurePerformanceBeforeAndAfterImplementationScore || 'Not specified')}</td></tr></table><div class="chart-row"><img class="chart-image-small" src="cid:governance-pie-chart" alt="Governance readiness pie diagram" /><img class="chart-image-small" src="cid:governance-radar-chart" alt="Governance coverage radar diagram" /></div></article></div></section>`;
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>GDOT Assessment Report</title><style>body{font-family:Calibri,Arial,sans-serif;color:#17212b;margin:0;background:#f4f7fb;line-height:1.45}.topbar{height:8px;background:#045594}.page{padding:40px 52px}.header{border-bottom:2px solid #045594;margin-bottom:22px;padding-bottom:14px;background:#fff;padding:24px;border-radius:14px}.agency{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#045594;margin:0}.title{font-size:24px;line-height:1.2;margin:8px 0 4px;color:#17212b}.meta{font-size:12px;margin:0;color:#17212b}h2{color:#045594;font-size:18px;margin:24px 0 12px;border-bottom:2px solid #f0b31d;padding-bottom:6px}h3{color:#17212b;font-size:15px;margin:0 0 4px}.qa{border:1px solid #cfd8e3;margin:0 0 10px;padding:12px;background:#fff}.question{margin:0 0 6px;color:#045594}.answer{margin:0;white-space:pre-wrap;color:#17212b}.executive-dashboard{background:#fff;border:1px solid #cfd8e3;border-radius:18px;padding:22px;margin:0 0 24px;box-shadow:0 10px 28px rgba(23,33,43,.08)}.dashboard-heading h2{border:0;margin:2px 0 6px;padding:0;font-size:22px}.eyebrow{margin:0;color:#045594;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.dashboard-summary{margin:0 0 16px;color:#334155}.scorecard-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.scorecard{border-radius:14px;padding:16px;color:#fff;min-height:94px}.scorecard.primary{background:#045594}.scorecard.success{background:#13784b}.scorecard.accent{background:#f0b31d;color:#17212b}.scorecard.neutral{background:#17212b}.scorecard-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px;font-weight:700}.scorecard-value{font-size:24px;font-weight:800;margin:0 0 4px}.scorecard-note{font-size:11px;margin:0}.dashboard-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.panel{border:1px solid #cfd8e3;border-radius:14px;background:#fbfdff;padding:16px}.panel.wide{grid-row:span 2}.panel-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}.panel-header p{margin:0;color:#334155;font-size:12px}.pill{background:#e8f0f7;border:1px solid #cfd8e3;border-radius:999px;color:#045594;font-size:11px;font-weight:700;padding:5px 9px;white-space:nowrap}.mini-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mini-metrics div{background:#fff;border:1px solid #cfd8e3;border-radius:12px;padding:12px}.mini-metrics span{display:block;color:#334155;font-size:11px;margin-bottom:5px}.mini-metrics strong{display:block;color:#045594;font-size:16px}.kpi{border-collapse:collapse;width:100%;margin:0 0 14px;background:#fff}.kpi th,.kpi td{border:1px solid #cfd8e3;padding:9px;text-align:left;vertical-align:top}.kpi th{background:#e8f0f7;color:#17212b}.kpi td:nth-child(2){font-weight:700;color:#045594}.kpi.compact td:nth-child(2){width:42%}.chart-image{display:block;width:100%;max-width:520px;height:auto;border:1px solid #cfd8e3;border-radius:10px;margin:4px 0 0;background:#fff}.chart-row{display:flex;gap:10px;align-items:flex-start}.chart-image-small{display:block;width:48%;height:auto;border:1px solid #cfd8e3;border-radius:10px;background:#fff}.footer{border-top:1px solid #cfd8e3;margin-top:24px;padding-top:10px;font-size:11px;color:#4b5563}@media print{body{background:#fff}.header,.executive-dashboard{box-shadow:none}section,.qa,.kpi,.panel,.scorecard{page-break-inside:avoid}.scorecard-grid{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}}</style></head><body><div class="topbar"></div><main class="page"><div class="header"><p class="agency">Georgia Department of Transportation</p><h1 class="title">${escapeHtml(useCaseName)}</h1><p class="meta">Blueprint Decision Framework Assessment • Generated ${generatedDate}</p></div>${kpiSections}${sections.map((section: Section) => renderSection(section)).join('')}<p class="footer">Generated automatically from submitted question and answer responses.</p></main></body></html>`;
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>GDOT Assessment Report</title><style>body{font-family:Calibri,Arial,sans-serif;color:#17212b;margin:0;background:#f4f7fb;line-height:1.45}.topbar{height:8px;background:#045594}.page{padding:40px 52px}.header{border-bottom:2px solid #045594;margin-bottom:22px;padding-bottom:14px;background:#fff;padding:24px;border-radius:14px}.agency{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#045594;margin:0}.title{font-size:24px;line-height:1.2;margin:8px 0 4px;color:#17212b}.meta{font-size:12px;margin:0;color:#17212b}h2{color:#045594;font-size:18px;margin:24px 0 12px;border-bottom:2px solid #f0b31d;padding-bottom:6px}h3{color:#17212b;font-size:15px;margin:0 0 4px}.qa{border:1px solid #cfd8e3;margin:0 0 10px;padding:12px;background:#fff}.question{margin:0 0 6px;color:#045594}.answer{margin:0;white-space:pre-wrap;color:#17212b}.executive-dashboard{background:#fff;border:1px solid #cfd8e3;border-radius:18px;padding:22px;margin:0 0 24px;box-shadow:0 10px 28px rgba(23,33,43,.08)}.dashboard-heading h2{border:0;margin:2px 0 6px;padding:0;font-size:22px}.eyebrow{margin:0;color:#045594;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.dashboard-summary{margin:0 0 16px;color:#334155}.scorecard-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.scorecard{border-radius:14px;padding:16px;color:#fff;min-height:94px}.scorecard.primary{background:#045594}.scorecard.success{background:#13784b}.scorecard.accent{background:#f0b31d;color:#17212b}.scorecard.neutral{background:#17212b}.scorecard-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px;font-weight:700}.scorecard-value{font-size:24px;font-weight:800;margin:0 0 4px}.scorecard-note{font-size:11px;margin:0}.dashboard-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.panel{border:1px solid #cfd8e3;border-radius:14px;background:#fbfdff;padding:16px}.panel.wide{grid-row:span 2}.panel-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}.panel-header p{margin:0;color:#334155;font-size:12px}.pill{background:#e8f0f7;border:1px solid #cfd8e3;border-radius:999px;color:#045594;font-size:11px;font-weight:700;padding:5px 9px;white-space:nowrap}.mini-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mini-metrics div{background:#fff;border:1px solid #cfd8e3;border-radius:12px;padding:12px}.mini-metrics span{display:block;color:#334155;font-size:11px;margin-bottom:5px}.mini-metrics strong{display:block;color:#045594;font-size:16px}.kpi{border-collapse:collapse;width:100%;margin:0 0 14px;background:#fff}.kpi th,.kpi td{border:1px solid #cfd8e3;padding:9px;text-align:left;vertical-align:top}.kpi th{background:#e8f0f7;color:#17212b}.kpi td:nth-child(2){font-weight:700;color:#045594}.kpi.compact td:nth-child(2){width:42%}.chart-image{display:block;width:100%;max-width:520px;height:auto;border:1px solid #cfd8e3;border-radius:10px;margin:4px 0 0;background:#fff}.chart-row{display:flex;gap:10px;align-items:flex-start}.chart-image-small{display:block;width:48%;height:auto;border:1px solid #cfd8e3;border-radius:10px;background:#fff}.footer{border-top:1px solid #cfd8e3;margin-top:24px;padding-top:10px;font-size:11px;color:#4b5563}@media print{body{background:#fff}.header,.executive-dashboard{box-shadow:none}section,.qa,.kpi,.panel,.scorecard{page-break-inside:avoid}.scorecard-grid{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}}</style></head><body><div class="topbar"></div><main class="page"><div class="header"><p class="agency">Georgia Department of Transportation</p><h1 class="title">${escapeHtml(useCaseName)}</h1><p class="meta">Tech Decision Framework Assessment • Generated ${generatedDate}</p></div>${kpiSections}${sections.map((section: Section) => renderSection(section)).join('')}<p class="footer">Generated automatically from submitted question and answer responses.</p></main></body></html>`;
     const boundary = `----=_NextPart_${Date.now()}`;
     const mhtml = `MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="${boundary}"; type="text/html"\r\n\r\n--${boundary}\r\nContent-Type: text/html; charset="utf-8"\r\nContent-Location: report.htm\r\n\r\n${html}\r\n--${boundary}\r\nContent-Type: image/png\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <budget-bar-chart>\r\nContent-Location: budget-bar-chart.png\r\n\r\n${chartImages.barChart}\r\n--${boundary}\r\nContent-Type: image/png\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <governance-pie-chart>\r\nContent-Location: governance-pie-chart.png\r\n\r\n${chartImages.pieChart}\r\n--${boundary}\r\nContent-Type: image/png\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <governance-radar-chart>\r\nContent-Location: governance-radar-chart.png\r\n\r\n${chartImages.radarChart}\r\n--${boundary}--`;
     const blob = new Blob([mhtml], { type: 'application/msword;charset=utf-8' });
@@ -752,32 +852,26 @@ export default function SubmitPage() {
   };
 
   const handleFinalSubmit = async (): Promise<void> => {
+    if (submissionSaveInProgress.current) return;
     if (!userEmail) {
       toast.error('Could not submit because your user email is unavailable.');
       return;
     }
+    submissionSaveInProgress.current = true;
     setIsSubmitting(true);
     try {
-      if (selectedRecordId !== 'none') {
-        await updateDecisionFrameworkQuestions.mutateAsync({
-          id: selectedRecordId,
-          changedFields: createSharePointFormData(),
-        });
-        await refetch();
-        saveLocalDraft();
-        toast.success('Assessment updated in SharePoint.');
-        navigate('/submission-confirmation');
-        return;
-      }
-
-      const createdRecord = await createDecisionFrameworkQuestions.mutateAsync(createSharePointFormData() as unknown as Omit<DecisionFrameworkQuestions, 'id'>);
-      setCreatedItemId(String(createdRecord.id));
-      setSelectedRecordId(String(createdRecord.id));
-      toast.success('Assessment created in SharePoint.');
+      const result = await saveSubmissionAnswersToSharePoint({ ...createSubmitInput(), status: 'Submitted' });
+      if (!result.itemId) throw new Error('SharePoint saved the assessment without returning an item ID.');
+      setCreatedItemId(result.itemId);
+      setSelectedRecordId(result.itemId);
+      await refreshSavedAssessments();
+      saveLocalDraft(formData, result.itemId);
+      toast.success(result.operation === 'created' ? 'Assessment created in SharePoint.' : 'Assessment updated in SharePoint.');
       navigate('/submission-confirmation');
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Could not save assessment to SharePoint.');
     } finally {
+      submissionSaveInProgress.current = false;
       setIsSubmitting(false);
     }
   };
@@ -797,16 +891,16 @@ export default function SubmitPage() {
     };
 
     return (
-      <div key={question.name} className="rounded-xl border border-border bg-card text-card-foreground shadow-sm">
-        <div className="border-b border-border bg-card p-4 sm:p-5">
+      <div key={question.name} className="group rounded-2xl border border-border/75 bg-card text-card-foreground shadow-[0_8px_24px_-22px_rgba(15,35,55,0.45)] transition-shadow duration-200 hover:shadow-md">
+        <div className="border-b border-border/60 bg-muted/25 p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex min-w-0 flex-1 items-start gap-3">
-              <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-semibold leading-none text-primary-foreground">{question.columnLabel.split(' ')[0]}</span>
-              <Label htmlFor={question.name} className="block min-w-0 flex-1 whitespace-normal break-words pt-1 text-base font-semibold leading-6 text-card-foreground">
+              <span className="flex h-9 min-w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 px-2 text-xs font-bold leading-none text-primary ring-1 ring-primary/10">{question.columnLabel.split(' ')[0]}</span>
+              <Label htmlFor={question.name} className="block min-w-0 flex-1 whitespace-normal break-words pt-1 text-[15px] font-semibold leading-6 text-card-foreground sm:text-base">
                 {question.columnLabel.replace(question.columnLabel.split(' ')[0], '').trim()}
               </Label>
             </div>
-            {question.required ? <Badge variant="secondary" className="w-fit shrink-0 self-start">Required</Badge> : null}
+            {question.required ? <Badge variant="secondary" className="w-fit shrink-0 self-start rounded-full bg-accent/20 px-2.5 text-[11px] font-semibold text-amber-900">Required</Badge> : null}
           </div>
         </div>
         <div className="space-y-3 bg-card p-4 sm:p-5">
@@ -820,7 +914,7 @@ export default function SubmitPage() {
                       key={option}
                       type="button"
                       variant={isSelected ? 'default' : 'outline'}
-                      className={cn('h-auto justify-start whitespace-normal rounded-lg py-3 text-left leading-6', isSelected ? 'bg-primary text-primary-foreground' : 'bg-background text-foreground')}
+                      className={cn('h-auto min-h-12 justify-start whitespace-normal rounded-xl px-4 py-3 text-left leading-6 transition-all', isSelected ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/20' : 'border-border/80 bg-background text-foreground hover:border-primary/40 hover:bg-primary/[0.03]')}
                       onClick={() => handleOptionSelect(option)}
                     >
                       {option}
@@ -828,12 +922,12 @@ export default function SubmitPage() {
                   );
                 })}
               </div>
-              {value.trim().length > 0 && !hasMatchedChoice ? <Textarea id={`${question.name}-loaded-answer`} value={value} onChange={(event: ChangeEvent<HTMLTextAreaElement>) => handleFieldChange(question.name, event.target.value)} placeholder="Edit loaded answer..." className="min-h-[90px] bg-background" /> : null}
+              {value.trim().length > 0 && !hasMatchedChoice ? <Textarea id={`${question.name}-loaded-answer`} value={value} onChange={(event: ChangeEvent<HTMLTextAreaElement>) => handleFieldChange(question.name, event.target.value)} placeholder="Edit loaded answer..." className="min-h-[100px] rounded-xl bg-background focus-visible:ring-primary/20" /> : null}
             </div>
           ) : null}
-          {question.type === 'number' ? <Input id={question.name} type="number" value={value} onChange={(event: ChangeEvent<HTMLInputElement>) => handleFieldChange(question.name, event.target.value)} placeholder="Enter number..." className="bg-background" /> : null}
-          {question.type === 'text' ? <Input id={question.name} value={value} onChange={(event: ChangeEvent<HTMLInputElement>) => handleFieldChange(question.name, event.target.value)} placeholder="Enter answer..." className="bg-background" /> : null}
-          {question.type === 'multiline' ? <Textarea id={question.name} value={value} onChange={(event: ChangeEvent<HTMLTextAreaElement>) => handleFieldChange(question.name, event.target.value)} placeholder="Enter answer..." className="min-h-[130px] bg-background" /> : null}
+          {question.type === 'number' ? <Input id={question.name} type="number" value={value} onChange={(event: ChangeEvent<HTMLInputElement>) => handleFieldChange(question.name, event.target.value)} placeholder="Enter number..." className="h-11 rounded-xl border-input/80 bg-background focus-visible:ring-primary/20" /> : null}
+          {question.type === 'text' ? <Input id={question.name} value={value} onChange={(event: ChangeEvent<HTMLInputElement>) => handleFieldChange(question.name, event.target.value)} placeholder="Enter answer..." className="h-11 rounded-xl border-input/80 bg-background focus-visible:ring-primary/20" /> : null}
+          {question.type === 'multiline' ? <Textarea id={question.name} value={value} onChange={(event: ChangeEvent<HTMLTextAreaElement>) => handleFieldChange(question.name, event.target.value)} placeholder="Enter answer..." className="min-h-[140px] rounded-xl border-input/80 bg-background focus-visible:ring-primary/20" /> : null}
 
         </div>
       </div>
@@ -841,42 +935,60 @@ export default function SubmitPage() {
   };
 
   return (
-    <div className="min-h-full overflow-y-auto bg-background text-foreground">
-      <div className="mx-auto flex min-h-full max-w-7xl flex-col px-5 py-6 lg:px-8">
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: 'easeOut' as const }} className="flex min-h-full flex-1 flex-col space-y-6">
-          <Card className="overflow-hidden border-2 border-primary bg-card shadow-xl">
-            <CardHeader className="space-y-6 bg-primary px-6 py-10 text-primary-foreground sm:px-8 sm:py-12">
+    <div className="min-h-full overflow-y-auto bg-[radial-gradient(ellipse_at_top_right,rgba(0,159,148,0.07),transparent_28rem),linear-gradient(180deg,#f8fbfd_0%,#f3f7fa_100%)] text-foreground">
+      <div className="mx-auto flex min-h-full max-w-6xl flex-col px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: 'easeOut' as const }} className="flex min-h-full flex-1 flex-col space-y-5 sm:space-y-6">
+          <div className="flex flex-col gap-3 border-b border-border/60 pb-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-3xl">
+              <Badge variant="secondary" className="mb-3 rounded-full border border-primary/10 bg-primary/[0.06] px-3 py-1 text-xs font-semibold tracking-wide text-primary">SAVED IDEAS</Badge>
+              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">View previous ideas</h1>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">Select a saved idea to review its answers, check its progress, or continue editing.</p>
+            </div>
+            <div className="hidden items-center gap-2 rounded-xl border border-border/70 bg-white/80 px-3.5 py-2.5 text-xs font-medium text-muted-foreground shadow-sm sm:flex">
+              <FileText className="size-4 text-primary" aria-hidden="true" />
+              Assessment workspace
+            </div>
+          </div>
+
+          <Card className="overflow-hidden rounded-2xl border border-primary/10 bg-card p-0 shadow-[0_20px_50px_-34px_rgba(4,85,148,0.42)]">
+            <CardHeader className="space-y-5 bg-gradient-to-br from-primary via-primary to-[#034574] px-5 py-6 text-primary-foreground sm:px-8 sm:py-7">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex items-center gap-4">
-                  <div className="flex size-14 items-center justify-center rounded-2xl bg-accent text-accent-foreground shadow-md"><FileText className="size-7" /></div>
+                  <div className="flex size-12 items-center justify-center rounded-2xl bg-white/15 text-accent shadow-inner ring-1 ring-white/15 sm:size-14"><FileText className="size-6 sm:size-7" /></div>
                   <div>
                     <CardTitle className="text-2xl leading-tight text-primary-foreground sm:text-3xl">{isReview ? 'Review & Submit' : currentSection.title}</CardTitle>
-                    <CardDescription className="max-w-3xl text-primary-foreground">{isReview ? 'Review all answers grouped by section before final submission.' : latestRecord ? 'Latest record from DecisionFrameworkQuestions is loaded into this form.' : `Section ${activeSectionIndex + 1} of ${sections.length}. Complete this section, then continue.`}</CardDescription>
+                    <CardDescription className="mt-1 max-w-3xl text-sm leading-6 text-white/80">{isReview ? 'Review all answers grouped by section before final submission.' : latestRecord ? 'Latest record from DecisionFrameworkQuestions is loaded into this form.' : `Section ${activeSectionIndex + 1} of ${sections.length}. Complete this section, then continue.`}</CardDescription>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary" className="bg-accent text-accent-foreground">{answeredCount} of {questions.length} answered</Badge>
-                  <Badge variant="outline" className="border-primary-foreground text-primary-foreground">
+                  <Badge variant="secondary" className="rounded-full bg-white text-primary shadow-sm">{answeredCount} of {questions.length} answered</Badge>
+                  <Badge variant="outline" className="rounded-full border-white/30 bg-white/10 text-white">
                     {isQuestionBankLoading ? 'Checking question bank…' : liveQuestionCount > 0 ? `${liveQuestionCount} live Blueprint question${liveQuestionCount === 1 ? '' : 's'}` : '78 mapped questions'}
                   </Badge>
                 </div>
               </div>
               <div className="grid gap-3 md:grid-cols-[1fr_auto]">
-                <div className="h-3 overflow-hidden rounded-full bg-secondary text-secondary-foreground shadow-inner" role="progressbar" aria-valuenow={progressValue} aria-valuemin={0} aria-valuemax={100}>
-                  <div className="h-full rounded-full bg-accent text-accent-foreground transition-all duration-500" style={{ width: `${progressValue}%` }} />
+                <div className="h-2.5 overflow-hidden rounded-full bg-white/20 shadow-inner" role="progressbar" aria-valuenow={progressValue} aria-valuemin={0} aria-valuemax={100}>
+                  <div className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${progressValue}%` }} />
                 </div>
-                <span className="text-sm font-semibold text-primary-foreground">{progressValue}% complete</span>
+                <span className="text-sm font-semibold text-white/90">{progressValue}% complete</span>
               </div>
             </CardHeader>
-            <CardContent className="grid gap-3 border-t border-border bg-card p-4 lg:grid-cols-[1fr_auto]">
+            <CardContent className="grid gap-3 border-t border-border/70 bg-white/90 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_auto]">
               <Select value={selectedRecordId} onValueChange={handleSelectedRecordChange} disabled={isLoading || sortedRecords.length === 0}>
-                <SelectTrigger className="border-2 bg-background"><SelectValue placeholder="Select a saved record" /></SelectTrigger>
+                <SelectTrigger className="h-11 w-full rounded-xl border-border/70 bg-background"><SelectValue placeholder="Select a saved record" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Select a saved record</SelectItem>
                   {sortedRecords.filter((record: DecisionFrameworkQuestions) => record.id !== undefined && record.id !== null).map((record: DecisionFrameworkQuestions) => <SelectItem key={record.id} value={String(record.id)}>{record.title?.trim() || `Untitled record #${record.id}`}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={handleRefresh} disabled={isRefreshing || isLoading || isSubmitting}><RefreshCw className="mr-2 size-4" />{isRefreshing || isFetching ? 'Refreshing...' : 'Refresh'}</Button><Button variant="outline" onClick={handleClearSelectedRecord} disabled={selectedRecordId === 'none' || isSubmitting}>Clear</Button><Button variant="outline" onClick={handleDownloadReport} disabled={answeredCount === 0}><Download className="mr-2 size-4" />Download report</Button></div>
+              <div className="flex flex-wrap gap-2"><Button variant="outline" className="h-11 rounded-xl" onClick={handleRefresh} disabled={isRefreshing || isLoading || isSubmitting}>{isRefreshing || isFetching ? <LoaderCircle className="mr-2 size-4 animate-spin" /> : <RefreshCw className="mr-2 size-4" />}{isRefreshing || isFetching ? 'Loading...' : 'Refresh'}</Button><Button variant="outline" className="h-11 rounded-xl" onClick={handleClearSelectedRecord} disabled={selectedRecordId === 'none' || isSubmitting}>Clear</Button><Button variant="outline" className="h-11 rounded-xl" onClick={handleDownloadReport} disabled={answeredCount === 0}><Download className="mr-2 size-4" />Download Synopsis Report</Button></div>
+              {isLoading || isFetching || isRefreshing ? (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground lg:col-span-2" role="status" aria-live="polite">
+                  <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+                  Loading saved assessments from SharePoint...
+                </div>
+              ) : null}
             </CardContent>
           </Card>
 
@@ -888,8 +1000,8 @@ export default function SubmitPage() {
                   const sectionQuestions = questions.filter((question: Question) => question.number >= section.start && question.number <= section.end);
                   const sectionAnswered = sectionQuestions.filter((question: Question) => formData[question.name].trim().length > 0).length;
                   return (
-                    <Card key={section.title} className="border-2 shadow-sm">
-                      <CardHeader className="flex flex-row items-center justify-between gap-4"><div><CardTitle>{section.title}</CardTitle><CardDescription>{sectionAnswered} of {sectionQuestions.length} answered</CardDescription></div><Button variant="outline" onClick={() => setActiveSectionIndex(index)}>Edit</Button></CardHeader>
+                    <Card key={section.title} className="rounded-2xl border-border/70 shadow-sm">
+                      <CardHeader className="flex flex-row items-center justify-between gap-4"><div><CardTitle>{section.title}</CardTitle><CardDescription>{sectionAnswered} of {sectionQuestions.length} answered</CardDescription></div><Button variant="outline" className="rounded-xl" onClick={() => setActiveSectionIndex(index)}>Edit</Button></CardHeader>
                       <CardContent className="space-y-3">
                         {sectionQuestions.map((question: Question) => renderQuestion(question))}
                       </CardContent>
@@ -898,19 +1010,19 @@ export default function SubmitPage() {
                 })}
               </div>
             ) : (
-              <Card id="submission-form-card" className="flex min-h-[calc(100vh-12rem)] flex-col overflow-hidden border border-border bg-card p-0 shadow-sm lg:min-h-[calc(100vh-10rem)]">
-                <CardHeader className="border-b border-border bg-primary px-6 py-7 text-primary-foreground sm:px-8">
+              <Card id="submission-form-card" className="flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card p-0 shadow-sm">
+                <CardHeader className="border-b border-white/10 bg-gradient-to-r from-primary to-[#075f9d] px-5 py-6 text-primary-foreground sm:px-8 sm:py-7">
                   <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
                     <div className="flex min-w-0 items-start gap-4">
-                      <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground shadow-sm">
+                      <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-accent shadow-inner ring-1 ring-white/15">
                         <span className="text-base font-bold leading-none">{currentSection.columnPrefix}</span>
                       </div>
                       <div className="min-w-0 space-y-2">
                         <CardTitle className="whitespace-normal break-words text-2xl leading-tight text-primary-foreground sm:text-3xl">{currentSection.title}</CardTitle>
-                        <CardDescription className="max-w-3xl whitespace-normal break-words text-sm leading-6 text-primary-foreground sm:text-base">Answer only the questions in this section. Progress is saved as you move through the framework.</CardDescription>
+                        <CardDescription className="max-w-3xl whitespace-normal break-words text-sm leading-6 text-white/80 sm:text-base">Answer only the questions in this section. Progress is saved as you move through the framework.</CardDescription>
                       </div>
                     </div>
-                    <Badge variant="secondary" className="w-fit shrink-0 bg-secondary text-secondary-foreground">Section {activeSectionIndex + 1} of {sections.length}</Badge>
+                    <Badge variant="secondary" className="w-fit shrink-0 rounded-full bg-white/15 text-white ring-1 ring-white/20">Section {activeSectionIndex + 1} of {sections.length}</Badge>
                   </div>
                 </CardHeader>
                 <CardContent className="flex-1 space-y-5 bg-card p-5 text-card-foreground sm:p-6">
@@ -920,7 +1032,7 @@ export default function SubmitPage() {
                       {currentSection.subsections.map((subsection: { title: string; start: number; end: number }) => {
                         const subsectionQuestions = currentQuestions.filter((question: Question) => question.number >= subsection.start && question.number <= subsection.end);
                         return (
-                          <section id={`submission-subsection-${subsection.start}`} key={subsection.title} className="scroll-mt-6 space-y-4 rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm">
+                          <section id={`submission-subsection-${subsection.start}`} key={subsection.title} className="scroll-mt-6 space-y-4 rounded-2xl border border-border/70 bg-muted/15 p-4 text-card-foreground sm:p-5">
               <Button variant="outline" onClick={handleCreateSharePoint} disabled={isSubmitting || isLoading || answeredCount === 0}>
                 <Save className="mr-2 size-4" />
                 {isSubmitting ? 'Creating...' : 'Create New'}
@@ -946,20 +1058,20 @@ export default function SubmitPage() {
             )}
           </div>
 
-          <div className="sticky bottom-0 flex items-center justify-between rounded-2xl border-2 border-primary bg-card p-4 text-card-foreground shadow-xl">
-            <Button variant="outline" onClick={goPrevious} disabled={activeSectionIndex === 0 || isSubmitting}><ChevronLeft className="mr-2 size-4" />Previous</Button>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" onClick={handleDownloadReport} disabled={answeredCount === 0}><Download className="mr-2 size-4" />Download report</Button>
+          <div className="sticky bottom-0 z-20 flex flex-col gap-3 rounded-2xl border border-primary/10 bg-white/95 p-3 text-card-foreground shadow-[0_-8px_30px_-20px_rgba(4,85,148,0.35)] backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3.5">
+            <Button variant="outline" className="h-10 w-full rounded-xl sm:w-auto" onClick={goPrevious} disabled={activeSectionIndex === 0 || isSubmitting}><ChevronLeft className="mr-2 size-4" />Previous</Button>
+            <div className="flex w-full flex-wrap justify-end gap-2 sm:w-auto">
+              <Button variant="outline" className="h-10 flex-1 rounded-xl sm:flex-none" onClick={handleDownloadReport} disabled={answeredCount === 0}><Download className="mr-2 size-4" />Download Synopsis Report</Button>
               {selectedRecordId !== 'none' ? (
-                <Button onClick={handleUpdateSharePoint} disabled={isSubmitting || isLoading}>
+                <Button className="h-10 flex-1 rounded-xl sm:flex-none" onClick={handleUpdateSharePoint} disabled={isSubmitting || isLoading}>
                   <Save className="mr-2 size-4" />
                   {isSubmitting ? 'Updating...' : 'Update'}
                 </Button>
               ) : null}
               {activeSectionIndex < sections.length ? (
-                <Button onClick={goNext} disabled={isSubmitting}>Next<ChevronRight className="ml-2 size-4" /></Button>
+                <Button className="h-10 flex-1 rounded-xl sm:flex-none" onClick={goNext} disabled={isSubmitting}>Next<ChevronRight className="ml-2 size-4" /></Button>
               ) : (
-                <Button onClick={handleFinalSubmit} disabled={isSubmitting || answeredCount === 0}>{isSubmitting ? 'Submitting...' : 'Submit assessment'}</Button>
+                <Button className="h-10 flex-1 rounded-xl sm:flex-none" onClick={handleFinalSubmit} disabled={isSubmitting || answeredCount === 0}>{isSubmitting ? 'Submitting...' : 'Submit assessment'}</Button>
               )}
             </div>
           </div>

@@ -95,7 +95,9 @@ export default function BlueprintKnowledgeAdministrationPage() {
   useEffect(() => {
     const mapping = mappings.find((item: QuestionKnowledgeMapping) => item.questionID === selectedQuestionID);
     const ids = mapping?.knowledgeMapping?.split(';').map((id: string) => id.trim()).filter(Boolean) ?? [];
-    setSelectedSourceIDs(ids);
+    setSelectedSourceIDs((current) =>
+      current.length === ids.length && current.every((id, index) => id === ids[index]) ? current : ids,
+    );
   }, [mappings, selectedQuestionID]);
 
   const selectSource = (source: KnowledgeSources) => {

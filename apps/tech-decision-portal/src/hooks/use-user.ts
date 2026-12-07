@@ -1,12 +1,15 @@
-import { useQuery } from '@tanstack/react-query';
-import { getContext } from '@microsoft/power-apps/app';
+import { useMsal } from '@azure/msal-react';
 
 export const useUser = () => {
-  return useQuery({
-    queryKey: ['user'],
-    queryFn: async () => {
-      const context = await getContext();
-      return context.user;
-    },
-  });
+  const { accounts } = useMsal();
+  const account = accounts[0];
+
+  return {
+    data: account
+      ? {
+          fullName: account.name ?? account.username,
+          userPrincipalName: account.username,
+        }
+      : undefined,
+  };
 };

@@ -1,350 +1,177 @@
 import { motion } from 'motion/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useDecisionFrameworkQuestionsList } from '@/generated/hooks';
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  Legend,
-} from 'recharts';
-import {
-  DollarSign,
-  TrendingUp,
-  TrendingDown,
-  PiggyBank,
-  Wallet,
-  AlertTriangle,
-  Calendar,
-} from 'lucide-react';
+import { useLiveDecisionFrameworkQuestions } from '@/hooks/use-live-decision-framework-questions';
+import { countAssessmentAnswers, getAssessmentAnswer, getAssessmentTitle, getRecordedDecision, splitAssessmentAnswers } from '@/lib/assessment-analytics';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { AlertTriangle, DollarSign, LoaderCircle } from 'lucide-react';
 import type { DecisionFrameworkQuestions } from '@/generated/models';
 
 type BudgetSubmission = {
   id: number;
-  submissiontitle: string;
-  budgetneeded: number;
-  totalbenefits: number;
-  totallifecyclecost: number;
-  status: { statusname: string };
+  title: string;
+  upfrontCostRange: string;
+  annualMaintenanceRange: string;
+  benefits: string[];
+  decision: string;
 };
 
-const getValue = (record: DecisionFrameworkQuestions, ...keys: Array<keyof DecisionFrameworkQuestions>): string => {
-  for (const key of keys) {
-    const value = record[key];
-    if (typeof value === 'string' && value.trim().length > 0) return value.trim();
-  }
-  return '';
+const mapDecisionRecordToBudgetSubmission = (record: DecisionFrameworkQuestions): BudgetSubmission => ({
+  id: record.id,
+  title: getAssessmentTitle(record),
+  upfrontCostRange: getAssessmentAnswer(record, 'field2125WhatIsTheEstimatedUpfrontCapitalCostRangeForThisTechnology'),
+  annualMaintenanceRange: getAssessmentAnswer(record, 'field2226WhatIsTheEstimatedAnnualOperationsAndMaintenanceCostRangeForThisTechnology'),
+  benefits: splitAssessmentAnswers(getAssessmentAnswer(record, 'field1923WhatTypesOfBenefitsWouldThisTechnologyProvide')),
+  decision: getRecordedDecision(record),
+});
+
+const getCostRangeLabel = (value: string): string => {
+  const range = value.match(/\$2 million or less|more than \$2 million|more than \$100,000|\$100,000 or less/i)?.[0];
+  if (range) return range;
+  if (value.toLowerCase().includes('not available')) return 'Not available';
+  return value ? 'Other recorded response' : '';
 };
 
-const parseBudgetValue = (value: string): number => {
-  if (!value) return 0;
-  const normalized = value.toLowerCase();
-  if (normalized.includes('more than $2 million')) return 2500000;
-  if (normalized.includes('$2 million or less')) return 2000000;
-  if (normalized.includes('more than $100,000')) return 150000;
-  if (normalized.includes('$100,000 or less')) return 100000;
-  const parsed = Number(value.replace(/[^0-9.]/g, ''));
-  return Number.isFinite(parsed) ? parsed : 0;
-};
-
-const mapDecisionRecordToBudgetSubmission = (record: DecisionFrameworkQuestions): BudgetSubmission => {
-  const capitalCost = getValue(record, 'field2125WhatIsTheEstimatedUpfrontCapitalCostRangeForThisTechnology');
-  const operationsCost = getValue(record, 'field2226WhatIsTheEstimatedAnnualOperationsAndMaintenanceCostRangeForThisTechnology');
-  const benefits = getValue(record, 'field1923WhatTypesOfBenefitsWouldThisTechnologyProvide', 'whatTypesOfBenefitsWouldThisTechnologyProvide');
-  const budgetneeded = parseBudgetValue(capitalCost) + parseBudgetValue(operationsCost);
-  return {
-    id: record.id,
-    submissiontitle: record.title || getValue(record, 'field717DescribeTheProposedTechnologySolutionToTheStatedProblem', 'describeTheProposedTechnologySolutionToTheStatedProblem') || `Decision Framework Record #${record.id}`,
-    budgetneeded,
-    totalbenefits: benefits ? benefits.split(/;|,/).filter((item: string) => item.trim().length > 0).length * 250000 : 0,
-    totallifecyclecost: budgetneeded + parseBudgetValue(operationsCost) * 5,
-    status: { statusname: 'Submitted' },
-  };
-};
+const getBenefitLabels = (value: string): string => splitAssessmentAnswers(value)
+  .map((answer) => {
+    const heading = answer.split(/\.(?:\s|$)/, 1)[0].trim();
+    return heading.length > 56 ? `${heading.slice(0, 53).trimEnd()}...` : heading;
+  })
+  .join('; ');
 
 export default function BudgetPage() {
-  const { data: formRecords = [] } = useDecisionFrameworkQuestionsList({ orderBy: ['id desc'] });
-  const submissions = formRecords.map((record: DecisionFrameworkQuestions) => mapDecisionRecordToBudgetSubmission(record));
-
-  const totalBudget = submissions.reduce((acc: number, submission: BudgetSubmission) => acc + (submission.budgetneeded || 0), 0);
-  const totalBenefits = submissions.reduce((acc: number, submission: BudgetSubmission) => acc + (submission.totalbenefits || 0), 0);
-  const totalLifecycle = submissions.reduce((acc: number, submission: BudgetSubmission) => acc + (submission.totallifecyclecost || 0), 0);
-  const netBenefit = totalBenefits - totalBudget;
-
-  // Mock quarterly data
-  const quarterlyData = [
-    { quarter: 'Q1 2024', budget: 250000, benefits: 150000, net: -100000 },
-    { quarter: 'Q2 2024', budget: 350000, benefits: 400000, net: 50000 },
-    { quarter: 'Q3 2024', budget: 400000, benefits: 600000, net: 200000 },
-    { quarter: 'Q4 2024', budget: 300000, benefits: 750000, net: 450000 },
-    { quarter: 'Q1 2025', budget: totalBudget / 4, benefits: totalBenefits / 4, net: (totalBenefits - totalBudget) / 4 },
-  ];
-
-  // Budget allocation by phase
-  const phaseAllocation = [
-    { phase: 'Plan', allocated: totalBudget * 0.2, spent: totalBudget * 0.15 },
-    { phase: 'Pilot', allocated: totalBudget * 0.3, spent: totalBudget * 0.2 },
-    { phase: 'Implement', allocated: totalBudget * 0.5, spent: totalBudget * 0.25 },
-  ];
+  const { data: formRecords = [], isLoading, isFetching, isError, error } = useLiveDecisionFrameworkQuestions();
+  const submissions = formRecords.map(mapDecisionRecordToBudgetSubmission);
+  const totalAssessments = submissions.length;
+  const upfrontCostCount = submissions.filter((submission) => submission.upfrontCostRange).length;
+  const maintenanceCount = submissions.filter((submission) => submission.annualMaintenanceRange).length;
+  const benefitsCount = submissions.filter((submission) => submission.benefits.length > 0).length;
+  const upfrontCostDistribution = countAssessmentAnswers(
+    formRecords,
+    (record) => getCostRangeLabel(getAssessmentAnswer(record, 'field2125WhatIsTheEstimatedUpfrontCapitalCostRangeForThisTechnology')),
+    true,
+  );
+  const maintenanceDistribution = countAssessmentAnswers(
+    formRecords,
+    (record) => getCostRangeLabel(getAssessmentAnswer(record, 'field2226WhatIsTheEstimatedAnnualOperationsAndMaintenanceCostRangeForThisTechnology')),
+    true,
+  );
+  const benefitsDistribution = countAssessmentAnswers(
+    formRecords,
+    (record) => getBenefitLabels(getAssessmentAnswer(record, 'field1923WhatTypesOfBenefitsWouldThisTechnologyProvide')),
+    true,
+  );
 
   return (
-    <div className="p-6 lg:p-8 space-y-6">
-      {/* Header */}
+    <div className="min-w-0 space-y-6 p-6 lg:p-8">
       <div>
-        <h1 className="text-2xl font-bold" style={{ fontFamily: 'var(--font-display)' }}>
-          Budget Analysis
-        </h1>
-        <p className="text-muted-foreground">Financial overview of technology portfolio</p>
+        <h1 className="text-2xl font-bold" style={{ fontFamily: 'var(--font-display)' }}>Budget Analysis</h1>
+        <p className="text-muted-foreground">Cost estimates and qualitative benefits reported in SharePoint</p>
       </div>
 
-      {/* Key Financial Metrics */}
+      {isLoading || isFetching ? (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+          <LoaderCircle className="size-4 animate-spin" />
+          {isLoading ? 'Loading live SharePoint assessments...' : 'Refreshing SharePoint data...'}
+        </p>
+      ) : null}
+      {isError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error instanceof Error ? error.message : 'Unable to load SharePoint assessments.'}
+        </p>
+      ) : null}
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
       >
-        <Card className="metric-card border-l-4 border-l-chart-1">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Total Budget</p>
-                <p className="text-3xl font-bold mt-1">${(totalBudget / 1000000).toFixed(2)}M</p>
-                <p className="text-xs text-muted-foreground mt-1">Across all submissions</p>
-              </div>
-              <div className="size-12 rounded-xl bg-chart-1/10 flex items-center justify-center">
-                <Wallet className="size-6 text-chart-1" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="metric-card border-l-4 border-l-chart-3">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Total Benefits</p>
-                <p className="text-3xl font-bold mt-1 text-chart-3">${(totalBenefits / 1000000).toFixed(2)}M</p>
-                <p className="text-xs text-muted-foreground mt-1">Projected value</p>
-              </div>
-              <div className="size-12 rounded-xl bg-chart-3/10 flex items-center justify-center">
-                <TrendingUp className="size-6 text-chart-3" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="metric-card border-l-4 border-l-chart-2">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Net Benefit</p>
-                <p className={`text-3xl font-bold mt-1 ${netBenefit >= 0 ? 'text-chart-3' : 'text-chart-5'}`}>
-                  {netBenefit >= 0 ? '+' : ''}${(netBenefit / 1000000).toFixed(2)}M
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">Benefits - Costs</p>
-              </div>
-              <div className="size-12 rounded-xl bg-chart-2/10 flex items-center justify-center">
-                {netBenefit >= 0 ? (
-                  <TrendingUp className="size-6 text-chart-2" />
-                ) : (
-                  <TrendingDown className="size-6 text-chart-5" />
-                )}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="metric-card border-l-4 border-l-chart-4">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Lifecycle Cost</p>
-                <p className="text-3xl font-bold mt-1">${(totalLifecycle / 1000000).toFixed(2)}M</p>
-                <p className="text-xs text-muted-foreground mt-1">Total ownership</p>
-              </div>
-              <div className="size-12 rounded-xl bg-chart-4/10 flex items-center justify-center">
-                <PiggyBank className="size-6 text-chart-4" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <MetricCard title="Upfront Cost Responses" value={isLoading ? '—' : `${upfrontCostCount} / ${totalAssessments}`} detail="Range selected in SharePoint" icon={<DollarSign className="size-6 text-chart-1" />} />
+        <MetricCard title="Annual O&M Responses" value={isLoading ? '—' : `${maintenanceCount} / ${totalAssessments}`} detail="Range selected in SharePoint" icon={<DollarSign className="size-6 text-chart-3" />} />
+        <MetricCard title="Benefits Recorded" value={isLoading ? '—' : `${benefitsCount} / ${totalAssessments}`} detail="Qualitative benefit responses" icon={<AlertTriangle className="size-6 text-chart-2" />} />
+        <MetricCard title="Assessments" value={isLoading ? '—' : String(totalAssessments)} detail="Live SharePoint records" icon={<DollarSign className="size-6 text-chart-4" />} />
       </motion.div>
 
-      {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Quarterly Trend */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <Card className="h-full">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Calendar className="size-5 text-primary" />
-                Quarterly Budget vs Benefits
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={quarterlyData}>
-                    <defs>
-                      <linearGradient id="budgetGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0} />
-                      </linearGradient>
-                      <linearGradient id="benefitsGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#22c55e" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="quarter" tick={{ fontSize: 12 }} />
-                    <YAxis tickFormatter={(v) => `$${(v / 1000).toFixed(0)}K`} />
-                    <Tooltip formatter={(v: number) => [`$${(v / 1000).toFixed(0)}K`, '']} />
-                    <Legend />
-                    <Area
-                      type="monotone"
-                      dataKey="budget"
-                      name="Budget"
-                      stroke="#0ea5e9"
-                      fill="url(#budgetGradient)"
-                      strokeWidth={2}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="benefits"
-                      name="Benefits"
-                      stroke="#22c55e"
-                      fill="url(#benefitsGradient)"
-                      strokeWidth={2}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* Phase Allocation */}
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <Card className="h-full">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <DollarSign className="size-5 text-primary" />
-                Budget by Phase
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={phaseAllocation}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="phase" />
-                    <YAxis tickFormatter={(v) => `$${(v / 1000).toFixed(0)}K`} />
-                    <Tooltip formatter={(v: number) => [`$${(v / 1000).toFixed(0)}K`, '']} />
-                    <Legend />
-                    <Bar dataKey="allocated" name="Allocated" fill="#0ea5e9" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="spent" name="Spent" fill="#22c55e" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
+      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-3">
+        <DistributionChart title="Upfront Cost Ranges" data={upfrontCostDistribution} color="#0ea5e9" />
+        <DistributionChart title="Annual O&M Ranges" data={maintenanceDistribution} color="#22c55e" />
+        <DistributionChart title="Reported Benefits" data={benefitsDistribution} color="#f59e0b" />
       </div>
 
-      {/* Submission Budget Table */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-      >
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <AlertTriangle className="size-5 text-primary" />
-              Budget by Submission
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            <Table>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <AlertTriangle className="size-5 text-primary" />
+            Cost and Benefit Responses by Assessment
+          </CardTitle>
+          <p className="text-sm text-muted-foreground">Ranges are shown as recorded and are not converted into estimated totals or ROI.</p>
+        </CardHeader>
+        <CardContent className="p-0">
+          <div className="w-full overflow-x-auto">
+            <Table className="min-w-[980px]">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Submission</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Budget</TableHead>
-                  <TableHead className="text-right">Benefits</TableHead>
-                  <TableHead className="text-right">ROI</TableHead>
-                  <TableHead>Utilization</TableHead>
+                  <TableHead>Assessment</TableHead>
+                  <TableHead>Upfront cost range</TableHead>
+                  <TableHead>Annual O&amp;M range</TableHead>
+                  <TableHead>Benefits</TableHead>
+                  <TableHead>Decision</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {submissions.map((submission: BudgetSubmission) => {
-                  const roi = submission.budgetneeded && submission.totalbenefits
-                    ? ((submission.totalbenefits / submission.budgetneeded - 1) * 100)
-                    : 0;
-                  const utilization = submission.budgetneeded && totalBudget ? Math.max(20, Math.min(95, (submission.budgetneeded / totalBudget) * 100)) : 20;
-
-                  return (
-                    <TableRow key={submission.id}>
-                      <TableCell className="font-medium max-w-[200px] truncate">
-                        {submission.submissiontitle}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant="outline"
-                          className={`
-                            ${submission.status?.statusname?.toLowerCase().includes('approved') ? 'status-badge-approved' : ''}
-                            ${submission.status?.statusname?.toLowerCase().includes('progress') ? 'status-badge-progress' : ''}
-                            ${submission.status?.statusname?.toLowerCase().includes('pending') ? 'status-badge-pending' : ''}
-                          `}
-                        >
-                          {submission.status?.statusname || 'Pending'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {submission.budgetneeded
-                          ? `$${(submission.budgetneeded / 1000).toFixed(0)}K`
-                          : '—'}
-                      </TableCell>
-                      <TableCell className="text-right text-chart-3">
-                        {submission.totalbenefits
-                          ? `$${(submission.totalbenefits / 1000).toFixed(0)}K`
-                          : '—'}
-                      </TableCell>
-                      <TableCell className={`text-right ${roi >= 0 ? 'text-chart-3' : 'text-chart-5'}`}>
-                        {submission.budgetneeded && submission.totalbenefits
-                          ? `${roi >= 0 ? '+' : ''}${roi.toFixed(0)}%`
-                          : '—'}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Progress value={utilization} className="h-2 w-20" />
-                          <span className="text-sm text-muted-foreground">{utilization.toFixed(0)}%</span>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
+                {submissions.map((submission) => (
+                  <TableRow key={submission.id}>
+                    <TableCell className="max-w-[240px] truncate font-medium">{submission.title}</TableCell>
+                    <TableCell className="max-w-[320px] whitespace-normal break-words">{submission.upfrontCostRange || 'Not provided'}</TableCell>
+                    <TableCell className="max-w-[320px] whitespace-normal break-words">{submission.annualMaintenanceRange || 'Not provided'}</TableCell>
+                    <TableCell className="max-w-[280px] whitespace-normal break-words">{submission.benefits.join(', ') || 'Not provided'}</TableCell>
+                    <TableCell><Badge variant="outline">{submission.decision}</Badge></TableCell>
+                  </TableRow>
+                ))}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
-      </motion.div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
+  );
+}
+
+function MetricCard({ title, value, detail, icon }: { title: string; value: string; detail: string; icon: React.ReactNode }) {
+  return (
+    <Card>
+      <CardContent className="p-5">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm text-muted-foreground">{title}</p>
+            <p className="mt-1 text-3xl font-bold">{value}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
+          </div>
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-muted">{icon}</div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function DistributionChart({ title, data, color }: { title: string; data: Array<{ label: string; value: number }>; color: string }) {
+  return (
+    <Card className="min-w-0">
+      <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
+      <CardContent className="min-w-0">
+        <div className="h-[300px] min-w-0">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} layout="vertical" margin={{ left: 16, right: 12 }}>
+              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+              <XAxis type="number" allowDecimals={false} />
+              <YAxis type="category" dataKey="label" width={150} tick={{ fontSize: 11 }} />
+              <Tooltip />
+              <Bar dataKey="value" name="Assessments" fill={color} radius={[0, 4, 4, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

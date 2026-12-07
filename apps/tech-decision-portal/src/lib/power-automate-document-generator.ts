@@ -41,7 +41,7 @@
  *    Attachment: Generated Word file
  * 
  * PART 3 — CONNECT FROM POWER APPS:
- * Set VITE_POWER_AUTOMATE_DOC_GEN_URL environment variable
+ * Set APP_POWER_AUTOMATE_DOC_GEN_URL environment variable
  * to point to your flow's HTTP trigger URL
  */
 
@@ -162,11 +162,11 @@ export async function generateAndEmailDocument(
   const startTime = performance.now();
 
   // Get flow URL from environment
-  const flowUrl = import.meta.env.VITE_POWER_AUTOMATE_DOC_GEN_URL || null;
+  const flowUrl = APP_ENV.POWER_AUTOMATE_DOC_GEN_URL || null;
   
   if (!flowUrl) {
     console.warn('Power Automate document generation URL not configured.');
-    console.info('To enable document generation, set VITE_POWER_AUTOMATE_DOC_GEN_URL environment variable.');
+    console.info('To enable document generation, set APP_POWER_AUTOMATE_DOC_GEN_URL environment variable.');
     
     return {
       success: false,
@@ -325,7 +325,7 @@ function sanitizeFileName(name: string): string {
  * Check if document generation service is available
  */
 export async function isDocumentGenerationAvailable(): Promise<boolean> {
-  const flowUrl = import.meta.env.VITE_POWER_AUTOMATE_DOC_GEN_URL || null;
+  const flowUrl = APP_ENV.POWER_AUTOMATE_DOC_GEN_URL || null;
   
   if (!flowUrl) {
     return false;

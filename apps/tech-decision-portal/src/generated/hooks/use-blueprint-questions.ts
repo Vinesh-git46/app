@@ -1,9 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { BlueprintQuestionsService } from "../services/blueprint-questions-service";
 import type { BlueprintQuestions } from "../models/blueprint-questions-model";
-import type { IOperationOptions } from '../../../app-gen-sdk/data/common/types';
+import type { IOperationOptions } from '../../lib/sharepoint-types';
 
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SHAREPOINT_ID_REGEX = /^\d+$/;
 
 /**
  * Retrieve all BlueprintQuestions records with optional filtering and sorting.
@@ -26,7 +26,7 @@ export function useBlueprintQuestions(id: string) {
   return useQuery({
     queryKey: ["blueprintQuestions", id],
     queryFn: () => BlueprintQuestionsService.get(id),
-    enabled: !!id && UUID_REGEX.test(id),
+    enabled: !!id && SHAREPOINT_ID_REGEX.test(id),
   });
 }
 

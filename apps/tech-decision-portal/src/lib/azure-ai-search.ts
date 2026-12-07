@@ -60,9 +60,9 @@ interface DocumentSection {
 
 // Default configuration - should be set via environment variables in production
 const DEFAULT_CONFIG: AzureAISearchConfig = {
-  endpoint: import.meta.env.VITE_AZURE_SEARCH_ENDPOINT || '',
-  apiKey: import.meta.env.VITE_AZURE_SEARCH_API_KEY || '',
-  indexName: import.meta.env.VITE_AZURE_SEARCH_INDEX || 'documents',
+  endpoint: APP_ENV.AZURE_SEARCH_ENDPOINT || '',
+  apiKey: APP_ENV.AZURE_SEARCH_API_KEY || '',
+  indexName: APP_ENV.AZURE_SEARCH_INDEX || 'documents',
 };
 
 /**

@@ -24,7 +24,7 @@ export default function NotFoundPage() {
         <Button asChild>
           <Link to="/" className="gap-2">
             <Home className="size-4" />
-            Dashboard
+            Home
           </Link>
         </Button>
       </div>

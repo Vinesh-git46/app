@@ -49,17 +49,17 @@ const parseBudgetValue = (value: string): number => {
 };
 
 const mapDecisionRecordToPrioritySubmission = (record: DecisionFrameworkQuestions): PrioritySubmission => {
-  const benefits = getValue(record, 'field1923WhatTypesOfBenefitsWouldThisTechnologyProvide', 'whatTypesOfBenefitsWouldThisTechnologyProvide');
+  const benefits = getValue(record, 'field1923WhatTypesOfBenefitsWouldThisTechnologyProvide');
   const capitalCost = getValue(record, 'field2125WhatIsTheEstimatedUpfrontCapitalCostRangeForThisTechnology');
   const operationsCost = getValue(record, 'field2226WhatIsTheEstimatedAnnualOperationsAndMaintenanceCostRangeForThisTechnology');
-  const riskRegister = getValue(record, 'field78328DevelopARiskAndMitigationRegisterForThisTechnologySolutionBasedOnTheFindingsFrom31To327', 'developARiskAndMitigationRegisterForThisTechnologySolutionBasedOnTheFindingsFrom31To321');
+  const riskRegister = getValue(record, 'field78328DevelopARiskAndMitigationRegisterForThisTechnologySolutionBasedOnTheFindingsFrom31To327');
   return {
     id: record.id,
-    submissiontitle: record.title || getValue(record, 'field717DescribeTheProposedTechnologySolutionToTheStatedProblem', 'describeTheProposedTechnologySolutionToTheStatedProblem') || `Decision Framework Record #${record.id}`,
+    submissiontitle: record.title || getValue(record, 'field717DescribeTheProposedTechnologySolutionToTheStatedProblem') || `Decision Framework Record #${record.id}`,
     budgetneeded: parseBudgetValue(capitalCost) + parseBudgetValue(operationsCost),
     totalbenefits: benefits ? benefits.split(/;|,/).filter((item: string) => item.trim().length > 0).length * 250000 : 0,
     overallrisk: riskRegister ? { riskname: 'Risk register provided' } : { riskname: 'Pending risk review' },
-    alignmentwithstrategicgoal: getValue(record, 'field50312WhichOfGDOTsGoalsDoesThisSolutionAlignWithScore', 'whichOfGDOTsGoalsDoesThisSolutionAlignWith'),
+    alignmentwithstrategicgoal: getValue(record, 'field50312WhichOfGDOTsGoalsDoesThisSolutionAlignWithScore'),
   };
 };
 

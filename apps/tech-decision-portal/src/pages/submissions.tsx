@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { motion } from 'motion/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,7 +8,9 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { useDecisionFrameworkQuestionsList } from '@/generated/hooks';
+import { SHAREPOINT_LIST_ITEMS_QUERY_KEY } from '@/api/sharepointApi';
+import { getAllSubmissions } from '@/services/submissionService';
+import { toast } from 'sonner';
 import {
   Search,
   Download,
@@ -24,6 +27,7 @@ import { cn } from '@/lib/utils';
 import type { DecisionFrameworkQuestions } from '@/generated/models';
 
 type SubmissionRecord = {
+  record: DecisionFrameworkQuestions;
   id: number;
   submissiontitle: string;
   submitterName: string;
@@ -57,16 +61,17 @@ const parseBudgetValue = (value: string): number => {
 const mapDecisionRecordToSubmission = (record: DecisionFrameworkQuestions): SubmissionRecord => {
   const capitalCost = getValue(record, 'field2125WhatIsTheEstimatedUpfrontCapitalCostRangeForThisTechnology');
   const operationsCost = getValue(record, 'field2226WhatIsTheEstimatedAnnualOperationsAndMaintenanceCostRangeForThisTechnology');
-  const benefits = getValue(record, 'field1923WhatTypesOfBenefitsWouldThisTechnologyProvide', 'whatTypesOfBenefitsWouldThisTechnologyProvide');
+  const benefits = getValue(record, 'field1923WhatTypesOfBenefitsWouldThisTechnologyProvide');
   return {
+    record,
     id: record.id,
-    submissiontitle: record.title || getValue(record, 'field717DescribeTheProposedTechnologySolutionToTheStatedProblem', 'describeTheProposedTechnologySolutionToTheStatedProblem') || `Decision Framework Record #${record.id}`,
-    submitterName: getValue(record, 'emailID') || 'GDOT user',
-    submissiondate: record.modified || new Date().toISOString(),
+    submissiontitle: record.title || getValue(record, 'field717DescribeTheProposedTechnologySolutionToTheStatedProblem') || `Decision Framework Record #${record.id}`,
+    submitterName: 'GDOT user',
+    submissiondate: new Date().toISOString(),
     budgetneeded: parseBudgetValue(capitalCost) + parseBudgetValue(operationsCost),
     totalbenefits: benefits ? benefits.split(/;|,/).filter((item: string) => item.trim().length > 0).length * 250000 : 0,
-    strategicGoal: getValue(record, 'field50312WhichOfGDOTsGoalsDoesThisSolutionAlignWithScore', 'whichOfGDOTsGoalsDoesThisSolutionAlignWith') || '—',
-    overallrisk: getValue(record, 'field78328DevelopARiskAndMitigationRegisterForThisTechnologySolutionBasedOnTheFindingsFrom31To327', 'developARiskAndMitigationRegisterForThisTechnologySolutionBasedOnTheFindingsFrom31To321') ? 'Risk register provided' : 'Pending risk review',
+    strategicGoal: getValue(record, 'field50312WhichOfGDOTsGoalsDoesThisSolutionAlignWithScore') || '—',
+    overallrisk: getValue(record, 'field78328DevelopARiskAndMitigationRegisterForThisTechnologySolutionBasedOnTheFindingsFrom31To327') ? 'Risk register provided' : 'Pending risk review',
     status: 'Submitted',
     schedulesummary: getValue(record, 'field3132WhatIsTheEstimatedTimelineForImplementationpotentialStartDateAndOverallDurationAnticipatedFromApprovalThroughToDeployment') || '—',
   };
@@ -79,7 +84,16 @@ export default function SubmissionsPage() {
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
   const [selectedSubmission, setSelectedSubmission] = useState<SubmissionRecord | null>(null);
 
-  const { data: formRecords = [], isLoading } = useDecisionFrameworkQuestionsList({ orderBy: ['id desc'] });
+  const {
+    data: formRecords = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: SHAREPOINT_LIST_ITEMS_QUERY_KEY,
+    queryFn: () => getAllSubmissions(),
+  });
   const submissions = formRecords.map((record: DecisionFrameworkQuestions) => mapDecisionRecordToSubmission(record));
 
   const filteredSubmissions = submissions
@@ -109,6 +123,47 @@ export default function SubmissionsPage() {
       setSortField(field);
       setSortDirection('asc');
     }
+  };
+
+  const escapeHtml = (value: unknown): string => String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  const handleDownloadSynopsis = (submission: SubmissionRecord): void => {
+    void (async () => {
+      try {
+        const response = await fetch('http://127.0.0.1:8000/api/reports/synopsis', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: submission.submissiontitle,
+            submission_id: submission.id,
+            record: submission.record,
+          }),
+        });
+        if (!response.ok) {
+          const detail = await response.json().catch(() => null);
+          throw new Error(detail?.detail || 'Could not generate the Synopsis Report.');
+        }
+        const blob = await response.blob();
+        const disposition = response.headers.get('Content-Disposition') ?? '';
+        const nameMatch = disposition.match(/filename="([^"]+)"/);
+        const fileName = nameMatch?.[1] || 'synopsis-report.docx';
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = fileName;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+        toast.success('Synopsis Report downloaded from the Word template.');
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : 'Could not generate the Synopsis Report.');
+      }
+    })();
   };
 
   const getStatusBadgeClass = (status: string) => {
@@ -254,6 +309,17 @@ export default function SubmissionsPage() {
                     Loading submissions...
                   </TableCell>
                 </TableRow>
+              ) : isError ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="h-24 text-center">
+                    <div className="flex flex-col items-center gap-2">
+                      <span>{error instanceof Error ? error.message : 'Could not load SharePoint submissions.'}</span>
+                      <Button variant="outline" size="sm" onClick={() => void refetch()}>
+                        Retry
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
               ) : filteredSubmissions.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="h-24 text-center">
@@ -386,6 +452,14 @@ export default function SubmissionsPage() {
                                 <p className="text-sm">{selectedSubmission.schedulesummary}</p>
                               </div>
                             )}
+                            {selectedSubmission ? (
+                              <div className="flex justify-end border-t pt-4">
+                                <Button onClick={() => handleDownloadSynopsis(selectedSubmission)}>
+                                  <Download className="mr-2 size-4" />
+                                  Download Synopsis Report
+                                </Button>
+                              </div>
+                            ) : null}
                           </div>
                         </DialogContent>
                       </Dialog>

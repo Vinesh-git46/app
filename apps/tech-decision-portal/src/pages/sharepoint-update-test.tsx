@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useDecisionFrameworkQuestionsList, useUpdateDecisionFrameworkQuestions } from '@/generated/hooks';
 import type { DecisionFrameworkQuestions } from '@/generated/models';
 
@@ -37,7 +38,7 @@ export default function SharePointUpdateTestPage() {
     if (!record) return;
     setTitle(record.title ?? '');
     setOffice(record.field112OfficeOfRequester ?? '');
-    setProblem(record.field213WhatIsTheTransportationProblemYouAreTryingToSolve ?? record.whatIsTheTransportationProblemYouAreTryingToSolve ?? '');
+    setProblem(record.field213WhatIsTheTransportationProblemYouAreTryingToSolve ?? '');
   };
 
   const handleUpdate = async (): Promise<void> => {
@@ -81,6 +82,12 @@ export default function SharePointUpdateTestPage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-5 p-6">
+            <Alert variant="destructive">
+              <AlertTitle>Manual SharePoint write</AlertTitle>
+              <AlertDescription>
+                Updating a record changes the configured decision framework list. Choose a test record and confirm the field values before submitting.
+              </AlertDescription>
+            </Alert>
             <div className="grid gap-3 md:grid-cols-[1fr_auto]">
               <Select value={selectedRecordId} onValueChange={handleRecordChange} disabled={isLoading || sortedRecords.length === 0}>
                 <SelectTrigger className="bg-background">

@@ -391,7 +391,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     this.setState({ errorInfo });
 
-    if (import.meta.env.DEV) {
+    if (APP_ENV.DEV) {
       // eslint-disable-next-line no-console
       console.error('[error-boundary] caught error:', error, errorInfo);
     }
@@ -421,7 +421,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
       try {
         queryClient.clear();
       } catch (e) {
-        if (import.meta.env.DEV) {
+        if (APP_ENV.DEV) {
           // eslint-disable-next-line no-console
           console.warn('[error-boundary] failed to clear query cache', e);
         }

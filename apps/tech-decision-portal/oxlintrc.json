@@ -8,7 +8,6 @@
     "**/*.d.ts",
     "**/*.d.cts",
     "**/*.d.mts",
-    "vite.config.ts",
     "**/test/**/*.js",
     "**/tests/**/*.js"
   ],
@@ -42,7 +41,7 @@
   },
   "settings": {
     "react": {
-      "version": "detect"
+      "version": "19.2.4"
     }
   }
 }

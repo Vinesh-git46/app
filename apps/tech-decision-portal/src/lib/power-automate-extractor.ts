@@ -117,7 +117,7 @@ async function fileToBase64(file: File): Promise<string> {
  * 4. Return structured JSON with extracted values
  * 
  * CONFIGURATION:
- * Set VITE_POWER_AUTOMATE_FLOW_URL environment variable to point to your flow HTTP trigger
+ * Set APP_POWER_AUTOMATE_FLOW_URL environment variable to point to your flow HTTP trigger
  */
 export async function extractDocumentViaPowerAutomate(
   file: File,
@@ -231,7 +231,7 @@ async function invokeFlowHttp<TResponse>(
   options: FlowInvocationOptions
 ): Promise<TResponse> {
   // Get flow URL from environment or use a placeholder
-  const flowBaseUrl = import.meta.env.VITE_POWER_AUTOMATE_FLOW_URL || null;
+  const flowBaseUrl = APP_ENV.POWER_AUTOMATE_FLOW_URL || null;
   
   if (!flowBaseUrl) {
     // No flow URL configured - silently signal to use fallback
@@ -488,7 +488,7 @@ export async function extractDocumentHybrid(
  * Check if Power Automate is available for document extraction
  */
 export async function isPowerAutomateAvailable(): Promise<boolean> {
-  const flowBaseUrl = import.meta.env.VITE_POWER_AUTOMATE_FLOW_URL || null;
+  const flowBaseUrl = APP_ENV.POWER_AUTOMATE_FLOW_URL || null;
   
   if (!flowBaseUrl) {
     return false;

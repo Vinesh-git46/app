@@ -1,39 +1,36 @@
-import { getClient } from '../../../app-gen-sdk/data';
 import type { QuestionKnowledgeMapping } from '../models/question-knowledge-mapping-model';
-import type { IOperationOptions } from '../../../app-gen-sdk/data/common/types';
-
-const DATA_SOURCE_NAME = 'QuestionKnowledgeMapping';
+import type { IOperationOptions } from '../../lib/sharepoint-types';
+import {
+  createQuestionKnowledgeMapping,
+  getQuestionKnowledgeMappings,
+  updateQuestionKnowledgeMapping,
+} from '../../services/knowledgeAdministrationService';
 
 export class QuestionKnowledgeMappingService {
   static async create(record: Omit<QuestionKnowledgeMapping, 'id'>): Promise<QuestionKnowledgeMapping> {
-    const result = await getClient().createRecordAsync(DATA_SOURCE_NAME, record);
-    if (!result.success) throw result.error;
-    return result.data as QuestionKnowledgeMapping;
+    return createQuestionKnowledgeMapping(record as unknown as Record<string, unknown>);
   }
 
   static async update(
     id: string,
     changedFields: Partial<Omit<QuestionKnowledgeMapping, 'id'>>
   ): Promise<QuestionKnowledgeMapping> {
-    const result = await getClient().updateRecordAsync(DATA_SOURCE_NAME, id, changedFields);
-    if (!result.success) throw result.error;
-    return result.data as QuestionKnowledgeMapping;
+    return updateQuestionKnowledgeMapping(id, changedFields as Record<string, unknown>);
   }
 
   static async delete(id: string): Promise<void> {
-    const result = await getClient().deleteRecordAsync(DATA_SOURCE_NAME, id);
-    if (!result.success) throw result.error;
+    void id;
+    throw new Error('Delete is not enabled for questionknowledgemapping.');
   }
 
   static async get(id: string): Promise<QuestionKnowledgeMapping> {
-    const result = await getClient().retrieveRecordAsync(DATA_SOURCE_NAME, id);
-    if (!result.success) throw result.error;
-    return result.data as QuestionKnowledgeMapping;
+    const records = await getQuestionKnowledgeMappings();
+    const record = records.find((item) => String(item.id) === id);
+    if (!record) throw new Error('Question knowledge mapping was not found.');
+    return record;
   }
 
   static async getAll(options?: IOperationOptions): Promise<QuestionKnowledgeMapping[]> {
-    const result = await getClient().retrieveMultipleRecordsAsync(DATA_SOURCE_NAME, options);
-    if (!result.success) throw result.error;
-    return result.data as QuestionKnowledgeMapping[];
+    return getQuestionKnowledgeMappings(options);
   }
 }

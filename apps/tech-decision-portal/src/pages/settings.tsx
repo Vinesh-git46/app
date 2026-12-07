@@ -8,6 +8,8 @@ import { Separator } from '@/components/ui/separator';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { SHAREPOINT_SUBMISSION_LIST_NAME, SHAREPOINT_SUBMISSION_LIST_URL } from '@/lib/sharepoint-submission-save';
+
+// TODO: Verify this legacy destination URL against the current SharePoint site configuration.
 import {
   Bell,
   Database,

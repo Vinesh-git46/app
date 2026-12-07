@@ -64,6 +64,8 @@ type KnowledgeDocument = {
 const knowledgeLibraryUrl =
   'https://arcadiso365.sharepoint.com/teams/BusinessIntelligenceData/Shared%20Documents/Forms/AllItems.aspx?id=%2Fteams%2FBusinessIntelligenceData%2FShared%20Documents%2FBlueprint%20Knowledge%20base&viewid=74b682eb%2Ddd31%2D49e4%2D8d45%2Db2161c1fe5eb&newTargetListUrl=%2Fteams%2FBusinessIntelligenceData%2FShared%20Documents&viewpath=%2Fteams%2FBusinessIntelligenceData%2FShared%20Documents%2FForms%2FAllItems%2Easpx';
 
+// TODO: Connect these legacy Shared Documents links through a separately verified document-library API.
+
 const knowledgeDocuments: KnowledgeDocument[] = [
   {
     name: 'Decision_Framework_Filled.xlsx',

@@ -1,39 +1,35 @@
-import { getClient } from '../../../app-gen-sdk/data';
 import type { AssesmentSynopsis } from '../models/assesment-synopsis-model';
-import type { IOperationOptions } from '../../../app-gen-sdk/data/common/types';
-
-const DATA_SOURCE_NAME = 'AssesmentSynopsis';
+import type { IOperationOptions } from '../../lib/sharepoint-types';
+import {
+  getAssessmentSynopsisDocuments,
+  getAssessmentSynopsisItem,
+} from '../../services/blueprintDocumentsService';
 
 export class AssesmentSynopsisService {
   static async create(record: Omit<AssesmentSynopsis, 'id'>): Promise<AssesmentSynopsis> {
-    const result = await getClient().createRecordAsync(DATA_SOURCE_NAME, record);
-    if (!result.success) throw result.error;
-    return result.data as AssesmentSynopsis;
+    void record;
+    throw new Error('Create is not enabled for assesmentsynopsis.');
   }
 
   static async update(
     id: string,
     changedFields: Partial<Omit<AssesmentSynopsis, 'id'>>
   ): Promise<AssesmentSynopsis> {
-    const result = await getClient().updateRecordAsync(DATA_SOURCE_NAME, id, changedFields);
-    if (!result.success) throw result.error;
-    return result.data as AssesmentSynopsis;
+    void id;
+    void changedFields;
+    throw new Error('Update is not enabled for assesmentsynopsis.');
   }
 
   static async delete(id: string): Promise<void> {
-    const result = await getClient().deleteRecordAsync(DATA_SOURCE_NAME, id);
-    if (!result.success) throw result.error;
+    void id;
+    throw new Error('Delete is not enabled for assesmentsynopsis.');
   }
 
   static async get(id: string): Promise<AssesmentSynopsis> {
-    const result = await getClient().retrieveRecordAsync(DATA_SOURCE_NAME, id);
-    if (!result.success) throw result.error;
-    return result.data as AssesmentSynopsis;
+    return getAssessmentSynopsisItem(id);
   }
 
   static async getAll(options?: IOperationOptions): Promise<AssesmentSynopsis[]> {
-    const result = await getClient().retrieveMultipleRecordsAsync(DATA_SOURCE_NAME, options);
-    if (!result.success) throw result.error;
-    return result.data as AssesmentSynopsis[];
+    return getAssessmentSynopsisDocuments(options);
   }
 }

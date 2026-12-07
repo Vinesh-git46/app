@@ -66,11 +66,11 @@ const mapDecisionRecordToSubmission = (record: DecisionFrameworkQuestions): Subm
   const operationsCost = getValue(record, 'field2226WhatIsTheEstimatedAnnualOperationsAndMaintenanceCostRangeForThisTechnology');
   return {
     id: record.id,
-    submissiontitle: record.title || getValue(record, 'field717DescribeTheProposedTechnologySolutionToTheStatedProblem', 'describeTheProposedTechnologySolutionToTheStatedProblem') || `Decision Framework Record #${record.id}`,
-    submitterName: getValue(record, 'emailID') || 'GDOT user',
-    submissiondate: record.modified || new Date().toISOString(),
+    submissiontitle: record.title || getValue(record, 'field717DescribeTheProposedTechnologySolutionToTheStatedProblem') || `Decision Framework Record #${record.id}`,
+    submitterName: 'GDOT user',
+    submissiondate: new Date().toISOString(),
     budgetneeded: parseBudgetValue(capitalCost) + parseBudgetValue(operationsCost),
-    strategicGoal: getValue(record, 'field50312WhichOfGDOTsGoalsDoesThisSolutionAlignWithScore', 'whichOfGDOTsGoalsDoesThisSolutionAlignWith') || '—',
+    strategicGoal: getValue(record, 'field50312WhichOfGDOTsGoalsDoesThisSolutionAlignWithScore') || '—',
     status: 'Submitted',
   };
 };
@@ -99,40 +99,42 @@ export default function MySubmissionsPage() {
   };
 
   return (
-    <div className="p-6 lg:p-8 space-y-6">
+    <div className="min-h-full bg-[radial-gradient(ellipse_at_top_right,rgba(0,159,148,0.07),transparent_28rem),linear-gradient(180deg,#f8fbfd_0%,#f3f7fa_100%)] px-4 py-6 text-foreground sm:px-6 sm:py-8 lg:px-10">
+      <div className="mx-auto max-w-6xl space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold" style={{ fontFamily: 'var(--font-display)' }}>
+      <div className="flex flex-col gap-4 border-b border-border/60 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-3xl">
+          <Badge variant="secondary" className="mb-3 rounded-full border border-primary/10 bg-primary/[0.06] px-3 py-1 text-xs font-semibold tracking-wide text-primary">IDEA INTAKE</Badge>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl" style={{ fontFamily: 'var(--font-display)' }}>
             My Submissions
           </h1>
-          <p className="text-muted-foreground">Track and manage your technology submissions</p>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-base">Track your technology ideas, review their progress, and return to a submission when you need to make changes.</p>
         </div>
-        <Button onClick={() => {
+        <Button className="h-11 shrink-0 rounded-xl px-5 shadow-sm shadow-primary/15" onClick={() => {
           sessionStorage.setItem('clearNewSubmission', 'true');
           navigate('/submit');
         }}>
           <FileEdit className="mr-2 size-4" />
-          New Submission
+          Submit an Idea
         </Button>
       </div>
 
       {/* Filters */}
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+      <Card className="overflow-hidden rounded-2xl border-border/70 bg-white/90 p-0 shadow-sm">
+        <CardContent className="p-4 sm:p-5">
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_200px] sm:items-center">
+            <div className="relative min-w-0">
+              <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search submissions..."
                 value={search}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
-                className="pl-9"
+                className="h-12 w-full rounded-xl border-input/70 bg-background pl-10 shadow-none focus-visible:ring-primary/20"
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full sm:w-[180px]">
-                <Filter className="mr-2 size-4" />
+              <SelectTrigger className="h-12 w-full rounded-xl border-border/70 bg-background">
+                <Filter className="mr-2 size-4 text-muted-foreground" />
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
@@ -152,30 +154,37 @@ export default function MySubmissionsPage() {
       {isLoading ? (
         <div className="grid gap-4">
           {[1, 2, 3].map((i) => (
-            <Card key={i} className="animate-pulse">
-              <CardContent className="p-6">
-                <div className="h-6 w-1/3 bg-muted rounded mb-4" />
-                <div className="h-4 w-2/3 bg-muted rounded" />
+            <Card key={i} className="animate-pulse rounded-2xl border-border/70 bg-white/90">
+              <CardContent className="space-y-4 p-5 sm:p-6">
+                <div className="mb-4 h-6 w-1/3 rounded-lg bg-muted" />
+                <div className="h-4 w-2/3 rounded-lg bg-muted" />
+                <div className="mt-6 grid grid-cols-3 gap-3">
+                  <div className="h-2 rounded-full bg-muted" />
+                  <div className="h-2 rounded-full bg-muted" />
+                  <div className="h-2 rounded-full bg-muted" />
+                </div>
               </CardContent>
             </Card>
           ))}
         </div>
       ) : filteredSubmissions.length === 0 ? (
-        <Card>
-          <CardContent className="p-12 text-center">
-            <Layers className="size-12 mx-auto text-muted-foreground/50 mb-4" />
-            <h3 className="font-semibold text-lg mb-2">No submissions found</h3>
-            <p className="text-muted-foreground mb-4">
+        <Card className="rounded-2xl border-border/70 bg-white/90 shadow-sm">
+          <CardContent className="p-8 text-center sm:p-12">
+            <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/[0.07] text-primary">
+              <Layers className="size-7" />
+            </div>
+            <h3 className="mb-2 text-lg font-semibold">No submissions found</h3>
+            <p className="mx-auto mb-5 max-w-md text-sm leading-6 text-muted-foreground">
               {search || statusFilter !== 'all'
                 ? 'Try adjusting your filters'
                 : 'Start by creating your first technology submission'}
             </p>
-            <Button onClick={() => {
+            <Button className="rounded-xl" onClick={() => {
               sessionStorage.setItem('clearNewSubmission', 'true');
               navigate('/submit');
             }}>
               <FileEdit className="mr-2 size-4" />
-              Create Submission
+              Submit an Idea
             </Button>
           </CardContent>
         </Card>
@@ -199,75 +208,75 @@ export default function MySubmissionsPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.05 }}
               >
-                <Card className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex flex-col lg:flex-row gap-6">
+                <Card className="group overflow-hidden rounded-2xl border-border/70 border-l-4 border-l-primary/35 bg-white/95 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:border-l-primary hover:shadow-lg">
+                  <CardContent className="p-5 sm:p-6">
+                    <div className="flex flex-col gap-5 lg:flex-row lg:gap-6">
                       {/* Main Info */}
-                      <div className="flex-1 space-y-4">
-                        <div className="flex items-start justify-between gap-4">
-                          <div>
-                            <h3 className="font-semibold text-lg">{submission.submissiontitle}</h3>
-                            <div className="flex flex-wrap items-center gap-3 mt-1 text-sm text-muted-foreground">
-                              <span className="flex items-center gap-1">
+                      <div className="min-w-0 flex-1 space-y-5">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                          <div className="min-w-0">
+                            <h3 className="break-words text-lg font-semibold leading-snug text-foreground sm:text-xl">{submission.submissiontitle}</h3>
+                            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+                              <span className="inline-flex items-center gap-1.5">
                                 <Calendar className="size-3" />
                                 {new Date(submission.submissiondate).toLocaleDateString()}
                               </span>
-                              <span>{submission.submitterName}</span>
+                              <span className="rounded-full bg-muted/70 px-2.5 py-0.5 text-xs font-medium">{submission.submitterName}</span>
                               {submission.budgetneeded > 0 && (
-                                <span className="flex items-center gap-1">
+                                <span className="inline-flex items-center gap-1.5">
                                   <DollarSign className="size-3" />
                                   ${(submission.budgetneeded / 1000).toFixed(0)}K
                                 </span>
                               )}
                               {submission.strategicGoal !== '—' && (
-                                <span className="flex items-center gap-1">
+                                <span className="inline-flex min-w-0 items-start gap-1.5 leading-5">
                                   <Target className="size-3" />
-                                  {submission.strategicGoal}
+                                  <span className="line-clamp-2">{submission.strategicGoal}</span>
                                 </span>
                               )}
                             </div>
                           </div>
-                          <Badge className={cn('status-badge', config.className)}>
+                          <Badge className={cn('status-badge w-fit shrink-0 rounded-full px-3 py-1', config.className)}>
                             <StatusIcon className="size-3" />
                             {submission.status || 'Submitted'}
                           </Badge>
                         </div>
 
                         {/* Phase Progress */}
-                        <div className="grid grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 gap-3 rounded-xl bg-muted/25 p-3 sm:grid-cols-3 sm:gap-4 sm:p-4">
                           <div className="space-y-1">
-                            <div className="flex justify-between text-xs">
+                            <div className="flex justify-between text-xs font-medium">
                               <span className="text-muted-foreground">Request</span>
-                              <span className="font-medium">{phaseProgress.request}%</span>
+                              <span className="text-foreground">{phaseProgress.request}%</span>
                             </div>
-                            <Progress value={phaseProgress.request} className="h-1.5" />
+                            <Progress value={phaseProgress.request} className="h-2 rounded-full bg-border/50" />
                           </div>
                           <div className="space-y-1">
-                            <div className="flex justify-between text-xs">
+                            <div className="flex justify-between text-xs font-medium">
                               <span className="text-muted-foreground">Scoping</span>
-                              <span className="font-medium">{phaseProgress.scoping}%</span>
+                              <span className="text-foreground">{phaseProgress.scoping}%</span>
                             </div>
-                            <Progress value={phaseProgress.scoping} className="h-1.5" />
+                            <Progress value={phaseProgress.scoping} className="h-2 rounded-full bg-border/50" />
                           </div>
                           <div className="space-y-1">
-                            <div className="flex justify-between text-xs">
+                            <div className="flex justify-between text-xs font-medium">
                               <span className="text-muted-foreground">Synopsis</span>
-                              <span className="font-medium">{phaseProgress.synopsis}%</span>
+                              <span className="text-foreground">{phaseProgress.synopsis}%</span>
                             </div>
-                            <Progress value={phaseProgress.synopsis} className="h-1.5" />
+                            <Progress value={phaseProgress.synopsis} className="h-2 rounded-full bg-border/50" />
                           </div>
                         </div>
                       </div>
 
                       {/* Actions */}
-                      <div className="flex lg:flex-col gap-2 lg:w-32">
-                        <Button variant="outline" className="flex-1" asChild>
+                      <div className="flex gap-2 lg:w-36 lg:flex-col lg:justify-center">
+                        <Button variant="outline" className="h-10 flex-1 rounded-xl border-border/80 bg-white hover:border-primary/30 hover:bg-primary/[0.03]" asChild>
                           <Link to={`/submit?edit=${submission.id}`}>
                             View Form
                             <ArrowRight className="ml-2 size-4" />
                           </Link>
                         </Button>
-                        <Button variant="secondary" className="flex-1" asChild>
+                        <Button variant="secondary" className="h-10 flex-1 rounded-xl" asChild>
                           <Link to={`/submit?edit=${submission.id}`}>
                             <FileEdit className="mr-2 size-4" />
                             Edit
@@ -282,6 +291,7 @@ export default function MySubmissionsPage() {
           })}
         </motion.div>
       )}
+      </div>
     </div>
   );
 }

@@ -1,11 +1,75 @@
-# React + TypeScript + Vite
+# React + TypeScript + Node.js
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## SharePoint Sources
+
+The React app keeps MSAL sign-in for the user experience. SharePoint list data is read or written only through the local FastAPI service; the browser no longer sends Graph requests or contains list IDs. App-only credentials belong in `backend/.env`, never in frontend settings. Frontend settings use `APP_*` names; existing environment keys remain supported as aliases.
+
+The backend allow-list maps these logical source keys to the verified site lists:
+
+| Source key | Screens | Allowed operations |
+| --- | --- | --- |
+| `decisionframeworkquestions` | Submit, My Submissions, Submissions, Review, Prioritize, Portfolio, Budget, SharePoint Update Test | GET; manual POST and PATCH |
+| `blueprintquestions` | Submit question bank, Blueprint Knowledge Administration | GET only |
+| `knowledgesources` | Blueprint Knowledge Administration | GET; manual POST and PATCH |
+| `questionknowledgemapping` | Blueprint Knowledge Administration | GET; manual POST and PATCH |
+| `assesmentsynopsis` | Blueprint Documents | GET only |
+| `pjsquestions` | Home page, Submit page, and SharePoint Site Data (`/sharepoint`) | GET only |
+
+There is no DELETE route. API callers can provide only a logical source key; arbitrary site, list, or item URLs are not accepted. The dashboard, Knowledge Hub, confirmation, team, settings, and fallback routes do not load source records directly. Knowledge Hub still uses its existing fallback data and legacy Shared Documents links. Blueprint Documents shows synopsis records only: the verified synopsis list has no document-library type or confirmed file URL field.
+
+## Configuration
+
+Copy `backend/.env.example` to `backend/.env` and fill in `TENANT_ID`, `CLIENT_ID`, and `CLIENT_SECRET`. Preserve any existing runtime `.env` values while updating it. `SHAREPOINT_HOSTNAME` must be a hostname only, and `SHAREPOINT_SITE_PATH` is relative to that host. `FRONTEND_ORIGIN` defaults to `http://localhost:5173`; `ENVIRONMENT=development` enables the read-only source metadata endpoint.
+
+The backend app registration requires Microsoft Graph **Application** permission `Sites.Selected`, admin consent, and a site-level `write` grant for the configured SharePoint site (the API includes manual create/update routes). Current endpoints use app-only credentials and do **not** validate the signed-in user's token or enforce user/role authorization. This is local-development scaffolding, not production authorization; do not expose or deploy the service until that boundary is implemented.
+
+The five list IDs live only in `backend/app/sharepoint_sources.py`. UI field mappings remain in `src/lib/sharepoint-config.ts`; display-name-based mappings and `field_1` through `field_78` must be confirmed against live metadata before production writes. Lookup serialization uses the corresponding SharePoint lookup ID.
+
+## Run Locally
+
+Install dependencies once from `apps/tech-decision-portal`:
+
+```powershell
+npm install
+python -m pip install -r backend/requirements.txt
+```
+
+Then start both the backend and frontend in one PowerShell terminal:
+
+```powershell
+npm run dev:all
+```
+
+Open `http://localhost:5173/`. Keep the terminal open while using the app; press `Ctrl+C` to stop both services. The API listens locally at `http://127.0.0.1:8000`.
+
+To run either service manually, start the backend from the `backend` folder:
+
+```powershell
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+Or, from `apps/tech-decision-portal`, start only the frontend:
+
+```powershell
+node scripts/server.mjs --watch
+```
+
+The frontend runs on Node.js: `node scripts/server.mjs --watch` builds and serves during development, `node scripts/build.mjs` creates a production build, and `node scripts/server.mjs` serves that build.
+
+Safe read checks are `GET /api/health` and `GET /api/sharepoint/{source-key}/items` for each of the five keys above. Do not test POST or PATCH against production data. Source metadata is development-only. A successful MSAL sign-in does not prove that the backend app registration has SharePoint access.
+
+## Legacy References And Follow-Up
+
+The legacy `DecisionFrameworkQuestionaire` spelling remains in `.env.local`; do not replace it globally. Its old list ID was not found in current source/config, and the backend no longer reads a single-list environment variable. Any existing `SHAREPOINT_LIST_ID` entry in `backend/.env` is now unused; it was left untouched. The Settings page retains its legacy destination label/link with a verification TODO. Stale generated `dist` output may contain older references; it is not authoritative until rebuilt.
+
+The existing Knowledge Hub fallback and hard-coded Shared Documents URLs are preserved pending a separately verified document-library API. No file URL is inferred from `assesmentsynopsis` records.
+
+## Frontend Tooling
+
+The frontend uses Rollup, TypeScript transpilation, PostCSS, and a Node.js HTTP server.
 
 Currently, two official plugins are available:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
 ## Expanding the ESLint configuration
 
@@ -30,7 +94,7 @@ export default tseslint.config([
     ],
     languageOptions: {
       parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        project: ['./tsconfig.app.json'],
         tsconfigRootDir: import.meta.dirname,
       },
       // other options...
@@ -59,7 +123,7 @@ export default tseslint.config([
     ],
     languageOptions: {
       parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        project: ['./tsconfig.app.json'],
         tsconfigRootDir: import.meta.dirname,
       },
       // other options...
@@ -68,25 +132,21 @@ export default tseslint.config([
 ])
 ```
 
-## Build Performance Optimization
+## Validation
 
-### Fast Type & Syntax Checking
+### Available Checks
 
 For quick validation without running the full build:
 
 ```bash
-# Fast syntax check only (<100ms)
-bun run check:go
+# Type check
+npm run check:fast
 
-# Full type checking + syntax validation
-bun run check
+# Type check and production build
+npm run check
 ```
 
 Available scripts:
-- `bun run check:go` - Uses esbuild for rapid syntax checking
-- `bun run check` - Full TypeScript type checking via tsc
-- `bun run typecheck:go` - Experimental faster type checking with tsgo
+- `npm run check:fast` - TypeScript check
+- `npm run check` - TypeScript check and Node build
 
-### Future Build Optimization
-
-For even faster production builds, consider migrating to [Rolldown](https://vite.dev/guide/rolldown), Vite's next-generation Rust-based bundler that aims to replace both Rollup and esbuild with significantly improved performance.
